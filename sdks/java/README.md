@@ -2,7 +2,7 @@
 
 Tebex Checkout API
 - API version: 1.1.4
-  - Build date: 2025-12-02T12:47:00.417687-06:00[America/Chicago]
+  - Build date: 2026-09-08T09:55:04.516804240-05:00[America/Chicago]
   - Generator version: 7.5.0
 
 The Checkout APIs are designed to allow our creators to use the Tebex Checkout flow and payment acceptance capabilities without the need to set up a Tebex-powered webstore. Using these APIs allows you to create baskets with custom products (as opposed to pre-created products on our webstore platform), and send customers directly to the checkout flow to proceed with payment options.

@@ -54,7 +54,7 @@ import TebexCheckout.JSON;
 /**
  * CheckoutRequest
  */
-@javax.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", date = "2025-12-02T12:47:00.417687-06:00[America/Chicago]", comments = "Generator version: 7.5.0")
+@javax.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", date = "2026-09-08T09:55:04.516804240-05:00[America/Chicago]", comments = "Generator version: 7.5.0")
 public class CheckoutRequest {
   public static final String SERIALIZED_NAME_BASKET = "basket";
   @SerializedName(SERIALIZED_NAME_BASKET)

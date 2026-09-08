@@ -52,6 +52,9 @@ class CheckoutItem {
             if (data.hasOwnProperty('package')) {
                 obj['package'] = Package.constructFromObject(data['package']);
             }
+            if (data.hasOwnProperty('qty')) {
+                obj['qty'] = ApiClient.convertToType(data['qty'], 'Number');
+            }
         }
         return obj;
     }
@@ -79,6 +82,12 @@ class CheckoutItem {
  * @member {module:TebexCheckout/model/Package} package
  */
 CheckoutItem.prototype['package'] = undefined;
+
+/**
+ * The quantity of `package` to add to the basket. This must be provided alongside `package`, not inside it - a `qty` nested within the package object is silently ignored and the item is added with a quantity of 1.
+ * @member {Number} qty
+ */
+CheckoutItem.prototype['qty'] = undefined;
 
 
 

@@ -108,15 +108,6 @@ class PackageTest extends TestCase
     }
 
     /**
-     * Test attribute "qty"
-     */
-    public function testPropertyQty()
-    {
-        // TODO: implement
-        self::markTestIncomplete('Not implemented');
-    }
-
-    /**
      * Test attribute "expiry_period"
      */
     public function testPropertyExpiryPeriod()

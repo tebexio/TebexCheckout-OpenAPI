@@ -59,7 +59,8 @@ class CheckoutItem implements ModelInterface, ArrayAccess, \JsonSerializable
       * @var string[]
       */
     protected static $openAPITypes = [
-        'package' => '\TebexCheckout\Model\Package'
+        'package' => '\TebexCheckout\Model\Package',
+        'qty' => 'int'
     ];
 
     /**
@@ -70,7 +71,8 @@ class CheckoutItem implements ModelInterface, ArrayAccess, \JsonSerializable
       * @psalm-var array<string, string|null>
       */
     protected static $openAPIFormats = [
-        'package' => null
+        'package' => null,
+        'qty' => null
     ];
 
     /**
@@ -79,7 +81,8 @@ class CheckoutItem implements ModelInterface, ArrayAccess, \JsonSerializable
       * @var boolean[]
       */
     protected static array $openAPINullables = [
-        'package' => false
+        'package' => false,
+        'qty' => false
     ];
 
     /**
@@ -168,7 +171,8 @@ class CheckoutItem implements ModelInterface, ArrayAccess, \JsonSerializable
      * @var string[]
      */
     protected static $attributeMap = [
-        'package' => 'package'
+        'package' => 'package',
+        'qty' => 'qty'
     ];
 
     /**
@@ -177,7 +181,8 @@ class CheckoutItem implements ModelInterface, ArrayAccess, \JsonSerializable
      * @var string[]
      */
     protected static $setters = [
-        'package' => 'setPackage'
+        'package' => 'setPackage',
+        'qty' => 'setQty'
     ];
 
     /**
@@ -186,7 +191,8 @@ class CheckoutItem implements ModelInterface, ArrayAccess, \JsonSerializable
      * @var string[]
      */
     protected static $getters = [
-        'package' => 'getPackage'
+        'package' => 'getPackage',
+        'qty' => 'getQty'
     ];
 
     /**
@@ -247,6 +253,7 @@ class CheckoutItem implements ModelInterface, ArrayAccess, \JsonSerializable
     public function __construct(array $data = null)
     {
         $this->setIfExists('package', $data ?? [], null);
+        $this->setIfExists('qty', $data ?? [], null);
     }
 
     /**
@@ -314,6 +321,33 @@ class CheckoutItem implements ModelInterface, ArrayAccess, \JsonSerializable
             throw new \InvalidArgumentException('non-nullable package cannot be null');
         }
         $this->container['package'] = $package;
+
+        return $this;
+    }
+
+    /**
+     * Gets qty
+     *
+     * @return int|null
+     */
+    public function getQty()
+    {
+        return $this->container['qty'];
+    }
+
+    /**
+     * Sets qty
+     *
+     * @param int|null $qty The quantity of `package` to add to the basket. This must be provided alongside `package`, not inside it - a `qty` nested within the package object is silently ignored and the item is added with a quantity of 1.
+     *
+     * @return self
+     */
+    public function setQty($qty)
+    {
+        if (is_null($qty)) {
+            throw new \InvalidArgumentException('non-nullable qty cannot be null');
+        }
+        $this->container['qty'] = $qty;
 
         return $this;
     }

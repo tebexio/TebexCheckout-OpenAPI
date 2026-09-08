@@ -43,10 +43,10 @@ class TestCheckoutRequest(unittest.TestCase):
                             name = '1000 Gold', 
                             price = 1.27, 
                             type = 'subscription', 
-                            qty = 1, 
                             expiry_period = 'month', 
                             expiry_length = 3, 
-                            custom = {"foo":"bar"}, ), )
+                            custom = {"foo":"bar"}, ), 
+                        qty = 2, )
                     ],
                 sale = TebexCheckout.models.sale.Sale(
                     name = 'Test Sale', 
@@ -62,10 +62,10 @@ class TestCheckoutRequest(unittest.TestCase):
                             name = '1000 Gold', 
                             price = 1.27, 
                             type = 'subscription', 
-                            qty = 1, 
                             expiry_period = 'month', 
                             expiry_length = 3, 
-                            custom = {"foo":"bar"}, ), )
+                            custom = {"foo":"bar"}, ), 
+                        qty = 2, )
                     ],
         )
         """

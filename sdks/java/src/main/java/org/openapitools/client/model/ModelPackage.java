@@ -49,7 +49,7 @@ import TebexCheckout.JSON;
 /**
  * ModelPackage
  */
-@javax.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", date = "2025-12-02T12:47:00.417687-06:00[America/Chicago]", comments = "Generator version: 7.5.0")
+@javax.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", date = "2026-09-08T09:55:04.516804240-05:00[America/Chicago]", comments = "Generator version: 7.5.0")
 public class ModelPackage {
   public static final String SERIALIZED_NAME_NAME = "name";
   @SerializedName(SERIALIZED_NAME_NAME)
@@ -114,10 +114,6 @@ public class ModelPackage {
   public static final String SERIALIZED_NAME_TYPE = "type";
   @SerializedName(SERIALIZED_NAME_TYPE)
   private TypeEnum type;
-
-  public static final String SERIALIZED_NAME_QTY = "qty";
-  @SerializedName(SERIALIZED_NAME_QTY)
-  private Integer qty;
 
   /**
    * The renewal period of this item
@@ -245,25 +241,6 @@ public class ModelPackage {
   }
 
 
-  public ModelPackage qty(Integer qty) {
-    this.qty = qty;
-    return this;
-  }
-
-   /**
-   * Get qty
-   * @return qty
-  **/
-  @javax.annotation.Nullable
-  public Integer getQty() {
-    return qty;
-  }
-
-  public void setQty(Integer qty) {
-    this.qty = qty;
-  }
-
-
   public ModelPackage expiryPeriod(ExpiryPeriodEnum expiryPeriod) {
     this.expiryPeriod = expiryPeriod;
     return this;
@@ -334,7 +311,6 @@ public class ModelPackage {
     return Objects.equals(this.name, _package.name) &&
         Objects.equals(this.price, _package.price) &&
         Objects.equals(this.type, _package.type) &&
-        Objects.equals(this.qty, _package.qty) &&
         Objects.equals(this.expiryPeriod, _package.expiryPeriod) &&
         Objects.equals(this.expiryLength, _package.expiryLength) &&
         Objects.equals(this.custom, _package.custom);
@@ -342,7 +318,7 @@ public class ModelPackage {
 
   @Override
   public int hashCode() {
-    return Objects.hash(name, price, type, qty, expiryPeriod, expiryLength, custom);
+    return Objects.hash(name, price, type, expiryPeriod, expiryLength, custom);
   }
 
   @Override
@@ -352,7 +328,6 @@ public class ModelPackage {
     sb.append("    name: ").append(toIndentedString(name)).append("\n");
     sb.append("    price: ").append(toIndentedString(price)).append("\n");
     sb.append("    type: ").append(toIndentedString(type)).append("\n");
-    sb.append("    qty: ").append(toIndentedString(qty)).append("\n");
     sb.append("    expiryPeriod: ").append(toIndentedString(expiryPeriod)).append("\n");
     sb.append("    expiryLength: ").append(toIndentedString(expiryLength)).append("\n");
     sb.append("    custom: ").append(toIndentedString(custom)).append("\n");
@@ -381,7 +356,6 @@ public class ModelPackage {
     openapiFields.add("name");
     openapiFields.add("price");
     openapiFields.add("type");
-    openapiFields.add("qty");
     openapiFields.add("expiry_period");
     openapiFields.add("expiry_length");
     openapiFields.add("custom");

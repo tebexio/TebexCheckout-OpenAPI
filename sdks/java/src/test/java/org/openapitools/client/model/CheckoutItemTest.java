@@ -46,4 +46,12 @@ public class CheckoutItemTest {
         // TODO: test _package
     }
 
+    /**
+     * Test the property 'qty'
+     */
+    @Test
+    public void qtyTest() {
+        // TODO: test qty
+    }
+
 }

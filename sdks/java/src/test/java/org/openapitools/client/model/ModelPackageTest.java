@@ -62,14 +62,6 @@ public class ModelPackageTest {
     }
 
     /**
-     * Test the property 'qty'
-     */
-    @Test
-    public void qtyTest() {
-        // TODO: test qty
-    }
-
-    /**
      * Test the property 'expiryPeriod'
      */
     @Test

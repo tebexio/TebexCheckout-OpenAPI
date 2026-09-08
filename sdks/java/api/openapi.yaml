@@ -502,6 +502,13 @@ components:
       properties:
         package:
           $ref: '#/components/schemas/Package'
+        qty:
+          description: "The quantity of `package` to add to the basket. This must\
+            \ be provided alongside `package`, not inside it - a `qty` nested within\
+            \ the package object is silently ignored and the item is added with a\
+            \ quantity of 1."
+          example: 2
+          type: integer
       type: object
     GiftCard:
       type: object
@@ -840,9 +847,6 @@ components:
           - subscription
           example: subscription
           type: string
-        qty:
-          example: 1
-          type: integer
         expiry_period:
           description: The renewal period of this item
           enum:

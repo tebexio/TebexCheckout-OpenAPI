@@ -50,11 +50,15 @@ import TebexCheckout.JSON;
 /**
  * An item added to a basket as part of the &#x60;/checkout&#x60; request.
  */
-@javax.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", date = "2025-12-02T12:47:00.417687-06:00[America/Chicago]", comments = "Generator version: 7.5.0")
+@javax.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", date = "2026-09-08T09:55:04.516804240-05:00[America/Chicago]", comments = "Generator version: 7.5.0")
 public class CheckoutItem {
   public static final String SERIALIZED_NAME_PACKAGE = "package";
   @SerializedName(SERIALIZED_NAME_PACKAGE)
   private ModelPackage _package;
+
+  public static final String SERIALIZED_NAME_QTY = "qty";
+  @SerializedName(SERIALIZED_NAME_QTY)
+  private Integer qty;
 
   public CheckoutItem() {
   }
@@ -78,6 +82,25 @@ public class CheckoutItem {
   }
 
 
+  public CheckoutItem qty(Integer qty) {
+    this.qty = qty;
+    return this;
+  }
+
+   /**
+   * The quantity of &#x60;package&#x60; to add to the basket. This must be provided alongside &#x60;package&#x60;, not inside it - a &#x60;qty&#x60; nested within the package object is silently ignored and the item is added with a quantity of 1.
+   * @return qty
+  **/
+  @javax.annotation.Nullable
+  public Integer getQty() {
+    return qty;
+  }
+
+  public void setQty(Integer qty) {
+    this.qty = qty;
+  }
+
+
 
   @Override
   public boolean equals(Object o) {
@@ -88,12 +111,13 @@ public class CheckoutItem {
       return false;
     }
     CheckoutItem checkoutItem = (CheckoutItem) o;
-    return Objects.equals(this._package, checkoutItem._package);
+    return Objects.equals(this._package, checkoutItem._package) &&
+        Objects.equals(this.qty, checkoutItem.qty);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(_package);
+    return Objects.hash(_package, qty);
   }
 
   @Override
@@ -101,6 +125,7 @@ public class CheckoutItem {
     StringBuilder sb = new StringBuilder();
     sb.append("class CheckoutItem {\n");
     sb.append("    _package: ").append(toIndentedString(_package)).append("\n");
+    sb.append("    qty: ").append(toIndentedString(qty)).append("\n");
     sb.append("}");
     return sb.toString();
   }
@@ -124,6 +149,7 @@ public class CheckoutItem {
     // a set of all properties/fields (JSON key names)
     openapiFields = new HashSet<String>();
     openapiFields.add("package");
+    openapiFields.add("qty");
 
     // a set of required properties/fields (JSON key names)
     openapiRequiredFields = new HashSet<String>();

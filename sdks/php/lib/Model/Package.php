@@ -61,7 +61,6 @@ class Package implements ModelInterface, ArrayAccess, \JsonSerializable
         'name' => 'string',
         'price' => 'float',
         'type' => 'string',
-        'qty' => 'int',
         'expiry_period' => 'string',
         'expiry_length' => 'int',
         'custom' => 'object'
@@ -78,7 +77,6 @@ class Package implements ModelInterface, ArrayAccess, \JsonSerializable
         'name' => null,
         'price' => 'float',
         'type' => null,
-        'qty' => null,
         'expiry_period' => null,
         'expiry_length' => null,
         'custom' => null
@@ -93,7 +91,6 @@ class Package implements ModelInterface, ArrayAccess, \JsonSerializable
         'name' => false,
         'price' => false,
         'type' => false,
-        'qty' => false,
         'expiry_period' => false,
         'expiry_length' => false,
         'custom' => false
@@ -188,7 +185,6 @@ class Package implements ModelInterface, ArrayAccess, \JsonSerializable
         'name' => 'name',
         'price' => 'price',
         'type' => 'type',
-        'qty' => 'qty',
         'expiry_period' => 'expiry_period',
         'expiry_length' => 'expiry_length',
         'custom' => 'custom'
@@ -203,7 +199,6 @@ class Package implements ModelInterface, ArrayAccess, \JsonSerializable
         'name' => 'setName',
         'price' => 'setPrice',
         'type' => 'setType',
-        'qty' => 'setQty',
         'expiry_period' => 'setExpiryPeriod',
         'expiry_length' => 'setExpiryLength',
         'custom' => 'setCustom'
@@ -218,7 +213,6 @@ class Package implements ModelInterface, ArrayAccess, \JsonSerializable
         'name' => 'getName',
         'price' => 'getPrice',
         'type' => 'getType',
-        'qty' => 'getQty',
         'expiry_period' => 'getExpiryPeriod',
         'expiry_length' => 'getExpiryLength',
         'custom' => 'getCustom'
@@ -316,7 +310,6 @@ class Package implements ModelInterface, ArrayAccess, \JsonSerializable
         $this->setIfExists('name', $data ?? [], null);
         $this->setIfExists('price', $data ?? [], null);
         $this->setIfExists('type', $data ?? [], null);
-        $this->setIfExists('qty', $data ?? [], null);
         $this->setIfExists('expiry_period', $data ?? [], null);
         $this->setIfExists('expiry_length', $data ?? [], null);
         $this->setIfExists('custom', $data ?? [], null);
@@ -469,33 +462,6 @@ class Package implements ModelInterface, ArrayAccess, \JsonSerializable
             );
         }
         $this->container['type'] = $type;
-
-        return $this;
-    }
-
-    /**
-     * Gets qty
-     *
-     * @return int|null
-     */
-    public function getQty()
-    {
-        return $this->container['qty'];
-    }
-
-    /**
-     * Sets qty
-     *
-     * @param int|null $qty qty
-     *
-     * @return self
-     */
-    public function setQty($qty)
-    {
-        if (is_null($qty)) {
-            throw new \InvalidArgumentException('non-nullable qty cannot be null');
-        }
-        $this->container['qty'] = $qty;
 
         return $this;
     }

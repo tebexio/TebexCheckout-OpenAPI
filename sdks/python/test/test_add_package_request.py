@@ -40,7 +40,6 @@ class TestAddPackageRequest(unittest.TestCase):
                     name = '1000 Gold', 
                     price = 1.27, 
                     type = 'subscription', 
-                    qty = 1, 
                     expiry_period = 'month', 
                     expiry_length = 3, 
                     custom = {"foo":"bar"}, ),

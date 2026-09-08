@@ -98,16 +98,14 @@ namespace TebexCheckout.Model
         /// <param name="name">The name of the item being purchased. This should be user-friendly as it is shown to the customer on checkout and receipts..</param>
         /// <param name="price">A float (decimal describing the price of the package in your account currency).</param>
         /// <param name="type">type.</param>
-        /// <param name="qty">qty.</param>
         /// <param name="expiryPeriod">The renewal period of this item.</param>
         /// <param name="expiryLength">An integer representing the number of &#x60;expiry_periods&#x60; that make up the renewal period..</param>
         /// <param name="custom">A map of data that is passed back to you via the webhook (for example, a tracking ID).</param>
-        public Package(string name = default(string), float price = default(float), TypeEnum? type = default(TypeEnum?), int qty = default(int), ExpiryPeriodEnum? expiryPeriod = default(ExpiryPeriodEnum?), int expiryLength = default(int), Object custom = default(Object))
+        public Package(string name = default(string), float price = default(float), TypeEnum? type = default(TypeEnum?), ExpiryPeriodEnum? expiryPeriod = default(ExpiryPeriodEnum?), int expiryLength = default(int), Object custom = default(Object))
         {
             this.Name = name;
             this.Price = price;
             this.Type = type;
-            this.Qty = qty;
             this.ExpiryPeriod = expiryPeriod;
             this.ExpiryLength = expiryLength;
             this.Custom = custom;
@@ -128,13 +126,6 @@ namespace TebexCheckout.Model
         /// <example>1.27</example>
         [DataMember(Name = "price", EmitDefaultValue = false)]
         public float Price { get; set; }
-
-        /// <summary>
-        /// Gets or Sets Qty
-        /// </summary>
-        /// <example>1</example>
-        [DataMember(Name = "qty", EmitDefaultValue = false)]
-        public int Qty { get; set; }
 
         /// <summary>
         /// An integer representing the number of &#x60;expiry_periods&#x60; that make up the renewal period.
@@ -163,7 +154,6 @@ namespace TebexCheckout.Model
             sb.Append("  Name: ").Append(Name).Append("\n");
             sb.Append("  Price: ").Append(Price).Append("\n");
             sb.Append("  Type: ").Append(Type).Append("\n");
-            sb.Append("  Qty: ").Append(Qty).Append("\n");
             sb.Append("  ExpiryPeriod: ").Append(ExpiryPeriod).Append("\n");
             sb.Append("  ExpiryLength: ").Append(ExpiryLength).Append("\n");
             sb.Append("  Custom: ").Append(Custom).Append("\n");

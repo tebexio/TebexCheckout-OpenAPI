@@ -63,5 +63,14 @@ namespace TebexCheckout.Test.Model
         {
             // TODO unit test for the property 'Package'
         }
+
+        /// <summary>
+        /// Test the property 'Qty'
+        /// </summary>
+        [Fact]
+        public void QtyTest()
+        {
+            // TODO unit test for the property 'Qty'
+        }
     }
 }

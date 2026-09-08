@@ -72,12 +72,6 @@
       //expect(instance).to.be();
     });
 
-    it('should have the property qty (base name: "qty")', function() {
-      // uncomment below and update the code to test the property qty
-      //var instance = new TebexCheckoutApi.Package();
-      //expect(instance).to.be();
-    });
-
     it('should have the property expiryPeriod (base name: "expiry_period")', function() {
       // uncomment below and update the code to test the property expiryPeriod
       //var instance = new TebexCheckoutApi.Package();

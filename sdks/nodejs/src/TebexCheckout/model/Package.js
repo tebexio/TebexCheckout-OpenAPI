@@ -56,9 +56,6 @@ class Package {
             if (data.hasOwnProperty('type')) {
                 obj['type'] = ApiClient.convertToType(data['type'], 'String');
             }
-            if (data.hasOwnProperty('qty')) {
-                obj['qty'] = ApiClient.convertToType(data['qty'], 'Number');
-            }
             if (data.hasOwnProperty('expiry_period')) {
                 obj['expiry_period'] = ApiClient.convertToType(data['expiry_period'], 'String');
             }
@@ -115,11 +112,6 @@ Package.prototype['price'] = undefined;
  * @member {module:TebexCheckout/model/Package.TypeEnum} type
  */
 Package.prototype['type'] = undefined;
-
-/**
- * @member {Number} qty
- */
-Package.prototype['qty'] = undefined;
 
 /**
  * The renewal period of this item

@@ -18,7 +18,7 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field, StrictInt
 from typing import Any, ClassVar, Dict, List, Optional
 from TebexCheckout.models.package import Package
 from typing import Optional, Set
@@ -29,7 +29,8 @@ class CheckoutItem(BaseModel):
     An item added to a basket as part of the `/checkout` request.
     """ # noqa: E501
     package: Optional[Package] = None
-    __properties: ClassVar[List[str]] = ["package"]
+    qty: Optional[StrictInt] = Field(default=None, description="The quantity of `package` to add to the basket. This must be provided alongside `package`, not inside it - a `qty` nested within the package object is silently ignored and the item is added with a quantity of 1.")
+    __properties: ClassVar[List[str]] = ["package", "qty"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -85,7 +86,8 @@ class CheckoutItem(BaseModel):
             return cls.model_validate(obj)
 
         _obj = cls.model_validate({
-            "package": Package.from_dict(obj["package"]) if obj.get("package") is not None else None
+            "package": Package.from_dict(obj["package"]) if obj.get("package") is not None else None,
+            "qty": obj.get("qty")
         })
         return _obj
 

@@ -36,9 +36,11 @@ namespace TebexCheckout.Model
         /// Initializes a new instance of the <see cref="CheckoutItem" /> class.
         /// </summary>
         /// <param name="package">package.</param>
-        public CheckoutItem(Package package = default(Package))
+        /// <param name="qty">The quantity of &#x60;package&#x60; to add to the basket. This must be provided alongside &#x60;package&#x60;, not inside it - a &#x60;qty&#x60; nested within the package object is silently ignored and the item is added with a quantity of 1..</param>
+        public CheckoutItem(Package package = default(Package), int qty = default(int))
         {
             this.Package = package;
+            this.Qty = qty;
         }
 
         /// <summary>
@@ -46,6 +48,14 @@ namespace TebexCheckout.Model
         /// </summary>
         [DataMember(Name = "package", EmitDefaultValue = false)]
         public Package Package { get; set; }
+
+        /// <summary>
+        /// The quantity of &#x60;package&#x60; to add to the basket. This must be provided alongside &#x60;package&#x60;, not inside it - a &#x60;qty&#x60; nested within the package object is silently ignored and the item is added with a quantity of 1.
+        /// </summary>
+        /// <value>The quantity of &#x60;package&#x60; to add to the basket. This must be provided alongside &#x60;package&#x60;, not inside it - a &#x60;qty&#x60; nested within the package object is silently ignored and the item is added with a quantity of 1.</value>
+        /// <example>2</example>
+        [DataMember(Name = "qty", EmitDefaultValue = false)]
+        public int Qty { get; set; }
 
         /// <summary>
         /// Returns the string presentation of the object
@@ -56,6 +66,7 @@ namespace TebexCheckout.Model
             StringBuilder sb = new StringBuilder();
             sb.Append("class CheckoutItem {\n");
             sb.Append("  Package: ").Append(Package).Append("\n");
+            sb.Append("  Qty: ").Append(Qty).Append("\n");
             sb.Append("}\n");
             return sb.ToString();
         }

@@ -30,11 +30,10 @@ class Package(BaseModel):
     name: Optional[StrictStr] = Field(default=None, description="The name of the item being purchased. This should be user-friendly as it is shown to the customer on checkout and receipts.")
     price: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, description="A float (decimal describing the price of the package in your account currency)")
     type: Optional[StrictStr] = None
-    qty: Optional[StrictInt] = None
     expiry_period: Optional[StrictStr] = Field(default=None, description="The renewal period of this item")
     expiry_length: Optional[StrictInt] = Field(default=None, description="An integer representing the number of `expiry_periods` that make up the renewal period.")
     custom: Optional[Dict[str, Any]] = Field(default=None, description="A map of data that is passed back to you via the webhook (for example, a tracking ID)")
-    __properties: ClassVar[List[str]] = ["name", "price", "type", "qty", "expiry_period", "expiry_length", "custom"]
+    __properties: ClassVar[List[str]] = ["name", "price", "type", "expiry_period", "expiry_length", "custom"]
 
     @field_validator('type')
     def type_validate_enum(cls, value):
@@ -110,7 +109,6 @@ class Package(BaseModel):
             "name": obj.get("name"),
             "price": obj.get("price"),
             "type": obj.get("type"),
-            "qty": obj.get("qty"),
             "expiry_period": obj.get("expiry_period"),
             "expiry_length": obj.get("expiry_length"),
             "custom": obj.get("custom")
