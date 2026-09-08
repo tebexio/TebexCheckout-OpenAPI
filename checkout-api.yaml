@@ -11,7 +11,7 @@ info:
   license:
     name: MIT
     url: https://opensource.org/license/mit
-  version: 1.1.4
+  version: 1.1.5
 servers:
   - url: https://checkout.tebex.io/api
 tags:
@@ -580,6 +580,10 @@ components:
           example:
             price: 1.27
             name: 1000 Gold
+        qty:
+          type: integer
+          description: The quantity of `package` to add to the basket. This must be provided alongside `package`, not inside it - a `qty` nested within the package object is silently ignored and the item is added with a quantity of 1.
+          example: 2
     GiftCard:
       type: object
     Discount:
@@ -692,9 +696,6 @@ components:
           type: string
           enum: [single, subscription]
           example: subscription
-        qty:
-          type: integer
-          example: 1
         expiry_period:
           type: string
           enum: [day, month, year]
