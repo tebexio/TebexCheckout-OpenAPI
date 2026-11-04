@@ -11,7 +11,7 @@ info:
   license:
     name: MIT
     url: https://opensource.org/license/mit
-  version: 1.1.5
+  version: 1.2.0
 servers:
   - url: https://checkout.tebex.io/api
 tags:
@@ -362,6 +362,17 @@ paths:
       summary: Update a subscription with a new product / amount to pay - replacing the existing product
       description: |- 
         If the new subscription amount is higher than the existing amount, a pro-rata charge will be made to cover the cost of the new price up until the next billing date. 
+
+        ### Scheduling an upgrade
+        Provide `"immediate": false` to schedule the price change for the next renewal interval instead of applying it now. No charge is made at the time of the request:
+        - The recurring payment's `status.description` becomes `Pending Upgrade`, and `amount` continues to show the current (pre-upgrade) price.
+        - At the next renewal the customer is charged the new price, the status returns to `Active`, and `amount` shows the new price.
+
+        Things to be aware of:
+        - To change a pending upgrade, send another request with `"immediate": false` and the updated information.
+        - Pausing a recurring payment does not cancel a pending upgrade.
+        - To cancel a pending upgrade, send an `"immediate": true` update containing the currently active (pre-upgrade) subscription information. This restores the `Active` status and no additional charge is made.
+        - A recurring payment that is cancelled, expired, or otherwise not active cannot be updated and returns `400`.
         
         **This endpoint requires prior approval - please contact your account manager.**
       parameters:
@@ -378,6 +389,11 @@ paths:
             schema:
               type: object
               properties:
+                immediate:
+                  type: boolean
+                  default: true
+                  example: false
+                  description: When `true` (default), the change is applied immediately and any pro-rata charge is made now. When `false`, the change is scheduled for the next renewal interval and the recurring payment's status becomes `Pending Upgrade` until then.
                 items:
                   type: array
                   description: An array containing the items to be added to the recurring payment. **Only 1 item is supported at this time.**
@@ -408,7 +424,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/RecurringPayment'
         '400':
-          description: Bad Request.
+          description: Bad Request. Also returned when the recurring payment is cancelled, expired, or otherwise cannot be updated.
         '404':
           description: Recurring payment not found.
     delete:
@@ -1461,6 +1477,7 @@ components:
           example: "2024-07-25 14:01:03"
         status:
           type: object
+          description: The current status of the recurring payment. A recurring payment with a scheduled upgrade has status `id` 9 with description `Pending Upgrade`; it remains active and returns to `Active` once the upgrade is applied at the next renewal.
           properties:
             id:
               type: integer
@@ -1470,6 +1487,7 @@ components:
               example: "success"
             description:
               type: string
+              description: Human-readable status, e.g. `Active`, `Paused`, `Pending Upgrade`.
               example: "Active"
             active:
               type: integer
