@@ -5,7 +5,6 @@ mkdir -p ../sdks
 npx --no-install openapi-generator-cli validate -i ../checkout-api.yaml
 
 echo "Generating SDKs..."
-npx --no-install openapi-generator-cli generate -i ../checkout-api.yaml -o ../sdks/python --api-package TebexCheckout --package-name TebexCheckout -g python &
 npx --no-install openapi-generator-cli generate -i ../checkout-api.yaml -o ../sdks/php --api-package TebexCheckout --package-name TebexCheckout -g php --invoker-package TebexCheckout &
 npx --no-install openapi-generator-cli generate -i ../checkout-api.yaml -o ../sdks/python --api-package TebexCheckout --package-name TebexCheckout -g python --invoker-package TebexCheckout &
 npx --no-install openapi-generator-cli generate -i ../checkout-api.yaml -o ../sdks/markdown --api-package TebexCheckout --package-name TebexCheckout -g markdown --invoker-package TebexCheckout &
