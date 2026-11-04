@@ -11,7 +11,7 @@
     },
     "termsOfService" : "https://tebex.io/terms-creator-agreement",
     "title" : "Tebex Checkout API",
-    "version" : "1.1.4"
+    "version" : "1.2.0"
   },
   "servers" : [ {
     "url" : "https://checkout.tebex.io/api"
@@ -411,7 +411,7 @@
         "tags" : [ "Recurring Payments" ]
       },
       "put" : {
-        "description" : "If the new subscription amount is higher than the existing amount, a pro-rata charge will be made to cover the cost of the new price up until the next billing date. \n\n**This endpoint requires prior approval - please contact your account manager.**",
+        "description" : "If the new subscription amount is higher than the existing amount, a pro-rata charge will be made to cover the cost of the new price up until the next billing date. \n\n### Scheduling an upgrade\nProvide `\"immediate\": false` to schedule the price change for the next renewal interval instead of applying it now. No charge is made at the time of the request:\n- The recurring payment's `status.description` becomes `Pending Upgrade`, and `amount` continues to show the current (pre-upgrade) price.\n- At the next renewal the customer is charged the new price, the status returns to `Active`, and `amount` shows the new price.\n\nThings to be aware of:\n- To change a pending upgrade, send another request with `\"immediate\": false` and the updated information.\n- Pausing a recurring payment does not cancel a pending upgrade.\n- To cancel a pending upgrade, send an `\"immediate\": true` update containing the currently active (pre-upgrade) subscription information. This restores the `Active` status and no additional charge is made.\n- A recurring payment that is cancelled, expired, or otherwise not active cannot be updated and returns `400`.\n\n**This endpoint requires prior approval - please contact your account manager.**",
         "operationId" : "updateSubscription",
         "parameters" : [ {
           "description" : "The recurring payment reference to fetch.",
@@ -446,7 +446,7 @@
             "description" : "Successfully updated subscription. The updated `RecurringPayment` is returned."
           },
           "400" : {
-            "description" : "Bad Request."
+            "description" : "Bad Request. Also returned when the recurring payment is cancelled, expired, or otherwise cannot be updated."
           },
           "404" : {
             "description" : "Recurring payment not found."
@@ -1467,6 +1467,12 @@
       },
       "updateSubscription_request" : {
         "properties" : {
+          "immediate" : {
+            "default" : true,
+            "description" : "When `true` (default), the change is applied immediately and any pro-rata charge is made now. When `false`, the change is scheduled for the next renewal interval and the recurring payment's status becomes `Pending Upgrade` until then.",
+            "example" : false,
+            "type" : "boolean"
+          },
           "items" : {
             "description" : "An array containing the items to be added to the recurring payment. **Only 1 item is supported at this time.**",
             "items" : {
@@ -2005,6 +2011,7 @@
         "type" : "object"
       },
       "RecurringPayment_status" : {
+        "description" : "The current status of the recurring payment. A recurring payment with a scheduled upgrade has status `id` 9 with description `Pending Upgrade`; it remains active and returns to `Active` once the upgrade is applied at the next renewal.",
         "properties" : {
           "id" : {
             "example" : 2,
@@ -2015,6 +2022,7 @@
             "type" : "string"
           },
           "description" : {
+            "description" : "Human-readable status, e.g. `Active`, `Paused`, `Pending Upgrade`.",
             "example" : "Active",
             "type" : "string"
           },
