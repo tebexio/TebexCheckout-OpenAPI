@@ -1,8 +1,8 @@
 # openapi-java-client
 
 Tebex Checkout API
-- API version: 1.1.4
-  - Build date: 2026-09-08T09:55:04.516804240-05:00[America/Chicago]
+- API version: 1.2.0
+  - Build date: 2026-12-07T08:13:37.992203894-06:00[America/Chicago]
   - Generator version: 7.5.0
 
 The Checkout APIs are designed to allow our creators to use the Tebex Checkout flow and payment acceptance capabilities without the need to set up a Tebex-powered webstore. Using these APIs allows you to create baskets with custom products (as opposed to pre-created products on our webstore platform), and send customers directly to the checkout flow to proceed with payment options.
@@ -43,7 +43,7 @@ Add this dependency to your project's POM:
 <dependency>
   <groupId>org.openapitools</groupId>
   <artifactId>openapi-java-client</artifactId>
-  <version>1.1.4</version>
+  <version>1.2.0</version>
   <scope>compile</scope>
 </dependency>
 ```
@@ -59,7 +59,7 @@ Add this dependency to your project's build file:
   }
 
   dependencies {
-     implementation "org.openapitools:openapi-java-client:1.1.4"
+     implementation "org.openapitools:openapi-java-client:1.2.0"
   }
 ```
 
@@ -73,7 +73,7 @@ mvn clean package
 
 Then manually install the following JARs:
 
-* `target/openapi-java-client-1.1.4.jar`
+* `target/openapi-java-client-1.2.0.jar`
 * `target/lib/*.jar`
 
 ## Getting Started
@@ -174,6 +174,7 @@ Class | Method | HTTP request | Description
  - [PaymentSubjectPrice](docs/PaymentSubjectPrice.md)
  - [PaymentSubjectProductsInner](docs/PaymentSubjectProductsInner.md)
  - [PriceDetails](docs/PriceDetails.md)
+ - [PriceDetailsRecurring](docs/PriceDetailsRecurring.md)
  - [RecurringPayment](docs/RecurringPayment.md)
  - [RecurringPaymentAmount](docs/RecurringPaymentAmount.md)
  - [RecurringPaymentLinks](docs/RecurringPaymentLinks.md)

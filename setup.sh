@@ -1,4 +1,4 @@
 #!/bin/bash
 
-# Install the OpenAPI generator
-npm install @openapitools/openapi-generator-cli -g
+# Install the OpenAPI generator locally from package-lock.json
+cd "$(dirname "$0")" && npm ci

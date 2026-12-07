@@ -41,6 +41,7 @@ docs/Model/PaymentSubjectPaymentMethod.md
 docs/Model/PaymentSubjectPrice.md
 docs/Model/PaymentSubjectProductsInner.md
 docs/Model/PriceDetails.md
+docs/Model/PriceDetailsRecurring.md
 docs/Model/RecurringPayment.md
 docs/Model/RecurringPaymentAmount.md
 docs/Model/RecurringPaymentLinks.md
@@ -95,6 +96,7 @@ lib/Model/PaymentSubjectPaymentMethod.php
 lib/Model/PaymentSubjectPrice.php
 lib/Model/PaymentSubjectProductsInner.php
 lib/Model/PriceDetails.php
+lib/Model/PriceDetailsRecurring.php
 lib/Model/RecurringPayment.php
 lib/Model/RecurringPaymentAmount.php
 lib/Model/RecurringPaymentLinks.php
@@ -149,6 +151,7 @@ test/Model/PaymentSubjectPriceTest.php
 test/Model/PaymentSubjectProductsInnerTest.php
 test/Model/PaymentSubjectTest.php
 test/Model/PaymentTest.php
+test/Model/PriceDetailsRecurringTest.php
 test/Model/PriceDetailsTest.php
 test/Model/RecurringPaymentAmountTest.php
 test/Model/RecurringPaymentLinksTest.php

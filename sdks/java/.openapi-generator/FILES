@@ -42,6 +42,7 @@ docs/PaymentSubjectPrice.md
 docs/PaymentSubjectProductsInner.md
 docs/PaymentsApi.md
 docs/PriceDetails.md
+docs/PriceDetailsRecurring.md
 docs/RecurringPayment.md
 docs/RecurringPaymentAmount.md
 docs/RecurringPaymentLinks.md
@@ -121,6 +122,7 @@ src/main/java/org/openapitools/client/model/PaymentSubjectPaymentMethod.java
 src/main/java/org/openapitools/client/model/PaymentSubjectPrice.java
 src/main/java/org/openapitools/client/model/PaymentSubjectProductsInner.java
 src/main/java/org/openapitools/client/model/PriceDetails.java
+src/main/java/org/openapitools/client/model/PriceDetailsRecurring.java
 src/main/java/org/openapitools/client/model/RecurringPayment.java
 src/main/java/org/openapitools/client/model/RecurringPaymentAmount.java
 src/main/java/org/openapitools/client/model/RecurringPaymentLinks.java
@@ -171,6 +173,7 @@ src/test/java/org/openapitools/client/model/PaymentSubjectPriceTest.java
 src/test/java/org/openapitools/client/model/PaymentSubjectProductsInnerTest.java
 src/test/java/org/openapitools/client/model/PaymentSubjectTest.java
 src/test/java/org/openapitools/client/model/PaymentTest.java
+src/test/java/org/openapitools/client/model/PriceDetailsRecurringTest.java
 src/test/java/org/openapitools/client/model/PriceDetailsTest.java
 src/test/java/org/openapitools/client/model/RecurringPaymentAmountTest.java
 src/test/java/org/openapitools/client/model/RecurringPaymentLinksTest.java

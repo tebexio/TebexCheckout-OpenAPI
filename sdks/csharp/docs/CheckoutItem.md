@@ -1,5 +1,5 @@
 # TebexCheckout.Model.CheckoutItem
-An item added to a basket as part of the `/checkout` request.
+An item added to a basket as part of the `/checkout` request. Each item holds exactly one `package`. To add several packages, for example a one-time package and a subscription package, add one item per package.
 
 ## Properties
 
