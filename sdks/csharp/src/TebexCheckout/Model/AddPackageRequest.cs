@@ -33,9 +33,9 @@ namespace TebexCheckout.Model
     public partial class AddPackageRequest : IValidatableObject
     {
         /// <summary>
-        /// The type of payment, either &#x60;single&#x60; for one-time payments or &#x60;subscription&#x60;.
+        /// The type of payment, either &#x60;single&#x60; for one-time payments or &#x60;subscription&#x60;. Only used when &#x60;package.type&#x60; is not set; &#x60;package.type&#x60; takes precedence. Defaults to &#x60;single&#x60;.
         /// </summary>
-        /// <value>The type of payment, either &#x60;single&#x60; for one-time payments or &#x60;subscription&#x60;.</value>
+        /// <value>The type of payment, either &#x60;single&#x60; for one-time payments or &#x60;subscription&#x60;. Only used when &#x60;package.type&#x60; is not set; &#x60;package.type&#x60; takes precedence. Defaults to &#x60;single&#x60;.</value>
         [JsonConverter(typeof(StringEnumConverter))]
         public enum TypeEnum
         {
@@ -54,9 +54,9 @@ namespace TebexCheckout.Model
 
 
         /// <summary>
-        /// The type of payment, either &#x60;single&#x60; for one-time payments or &#x60;subscription&#x60;.
+        /// The type of payment, either &#x60;single&#x60; for one-time payments or &#x60;subscription&#x60;. Only used when &#x60;package.type&#x60; is not set; &#x60;package.type&#x60; takes precedence. Defaults to &#x60;single&#x60;.
         /// </summary>
-        /// <value>The type of payment, either &#x60;single&#x60; for one-time payments or &#x60;subscription&#x60;.</value>
+        /// <value>The type of payment, either &#x60;single&#x60; for one-time payments or &#x60;subscription&#x60;. Only used when &#x60;package.type&#x60; is not set; &#x60;package.type&#x60; takes precedence. Defaults to &#x60;single&#x60;.</value>
         /// <example>single</example>
         [DataMember(Name = "type", EmitDefaultValue = false)]
         public TypeEnum? Type { get; set; }
@@ -65,9 +65,9 @@ namespace TebexCheckout.Model
         /// </summary>
         /// <param name="package">package.</param>
         /// <param name="qty">The quantity of &#x60;package&#x60; in this basket. This is not the total quantity of overall items in the basket..</param>
-        /// <param name="type">The type of payment, either &#x60;single&#x60; for one-time payments or &#x60;subscription&#x60;..</param>
+        /// <param name="type">The type of payment, either &#x60;single&#x60; for one-time payments or &#x60;subscription&#x60;. Only used when &#x60;package.type&#x60; is not set; &#x60;package.type&#x60; takes precedence. Defaults to &#x60;single&#x60;. (default to TypeEnum.Single).</param>
         /// <param name="revenueShare">An array of payment destination objects describing how the purchase should be split between multiple wallets. **Only available with pre-agreement from Tebex.**.</param>
-        public AddPackageRequest(Package package = default(Package), int qty = default(int), TypeEnum? type = default(TypeEnum?), List<RevenueShare> revenueShare = default(List<RevenueShare>))
+        public AddPackageRequest(Package package = default(Package), int qty = default(int), TypeEnum? type = TypeEnum.Single, List<RevenueShare> revenueShare = default(List<RevenueShare>))
         {
             this.Package = package;
             this.Qty = qty;

@@ -44,7 +44,7 @@ class BasketRow(BaseModel):
     meta: Optional[BasketRowMeta] = None
     custom: Optional[Dict[str, Any]] = None
     image_url: Optional[StrictStr] = None
-    recurring_price: Optional[Union[StrictFloat, StrictInt]] = None
+    recurring_price: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, description="The per-unit renewal price of this row if it is a subscription (multiply by `quantity`; before tax and discounts), otherwise `null`.")
     __properties: ClassVar[List[str]] = ["id", "basket", "package", "override", "quantity", "server", "price", "gift_username_id", "options", "recurring", "recurring_period", "recurring_next_payment_date", "meta", "custom", "image_url", "recurring_price"]
 
     model_config = ConfigDict(

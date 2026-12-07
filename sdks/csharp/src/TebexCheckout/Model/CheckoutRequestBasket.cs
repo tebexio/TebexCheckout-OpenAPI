@@ -38,14 +38,16 @@ namespace TebexCheckout.Model
         /// <param name="firstName">firstName.</param>
         /// <param name="lastName">lastName.</param>
         /// <param name="email">email.</param>
+        /// <param name="ip">The IP address of the customer who will pay for this basket. This is the buyer&#39;s own IP address, not the IP of your server.  **Required when you call this endpoint from a backend server.** Optional otherwise: if it is left out or is not a valid IP address, Tebex fills it in from the address it sees when the customer opens checkout. Tebex uses it for fraud and risk screening and passes it to payment providers. It is also stored on the payment and on any recurring payments created from the basket. A valid IP you send is never replaced. If you send your server&#39;s IP, every customer appears to come from that one address, and legitimate payments may be challenged or blocked..</param>
         /// <param name="returnUrl">returnUrl.</param>
         /// <param name="completeUrl">completeUrl.</param>
         /// <param name="custom">custom.</param>
-        public CheckoutRequestBasket(string firstName = default(string), string lastName = default(string), string email = default(string), string returnUrl = default(string), string completeUrl = default(string), Object custom = default(Object))
+        public CheckoutRequestBasket(string firstName = default(string), string lastName = default(string), string email = default(string), string ip = default(string), string returnUrl = default(string), string completeUrl = default(string), Object custom = default(Object))
         {
             this.FirstName = firstName;
             this.LastName = lastName;
             this.Email = email;
+            this.Ip = ip;
             this.ReturnUrl = returnUrl;
             this.CompleteUrl = completeUrl;
             this.Custom = custom;
@@ -68,6 +70,14 @@ namespace TebexCheckout.Model
         /// </summary>
         [DataMember(Name = "email", EmitDefaultValue = false)]
         public string Email { get; set; }
+
+        /// <summary>
+        /// The IP address of the customer who will pay for this basket. This is the buyer&#39;s own IP address, not the IP of your server.  **Required when you call this endpoint from a backend server.** Optional otherwise: if it is left out or is not a valid IP address, Tebex fills it in from the address it sees when the customer opens checkout. Tebex uses it for fraud and risk screening and passes it to payment providers. It is also stored on the payment and on any recurring payments created from the basket. A valid IP you send is never replaced. If you send your server&#39;s IP, every customer appears to come from that one address, and legitimate payments may be challenged or blocked.
+        /// </summary>
+        /// <value>The IP address of the customer who will pay for this basket. This is the buyer&#39;s own IP address, not the IP of your server.  **Required when you call this endpoint from a backend server.** Optional otherwise: if it is left out or is not a valid IP address, Tebex fills it in from the address it sees when the customer opens checkout. Tebex uses it for fraud and risk screening and passes it to payment providers. It is also stored on the payment and on any recurring payments created from the basket. A valid IP you send is never replaced. If you send your server&#39;s IP, every customer appears to come from that one address, and legitimate payments may be challenged or blocked.</value>
+        /// <example>203.0.113.10</example>
+        [DataMember(Name = "ip", EmitDefaultValue = false)]
+        public string Ip { get; set; }
 
         /// <summary>
         /// Gets or Sets ReturnUrl
@@ -98,6 +108,7 @@ namespace TebexCheckout.Model
             sb.Append("  FirstName: ").Append(FirstName).Append("\n");
             sb.Append("  LastName: ").Append(LastName).Append("\n");
             sb.Append("  Email: ").Append(Email).Append("\n");
+            sb.Append("  Ip: ").Append(Ip).Append("\n");
             sb.Append("  ReturnUrl: ").Append(ReturnUrl).Append("\n");
             sb.Append("  CompleteUrl: ").Append(CompleteUrl).Append("\n");
             sb.Append("  Custom: ").Append(Custom).Append("\n");

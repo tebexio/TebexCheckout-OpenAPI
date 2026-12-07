@@ -56,7 +56,7 @@ namespace TebexCheckout.Model
         /// <param name="cancelUrl">cancelUrl.</param>
         /// <param name="completeUrl">completeUrl.</param>
         /// <param name="completeAutoRedirect">completeAutoRedirect.</param>
-        /// <param name="recurringItems">recurringItems.</param>
+        /// <param name="recurringItems">The subscription rows in this basket. A basket may contain more than one subscription, alongside one-time rows..</param>
         /// <param name="payment">payment.</param>
         /// <param name="custom">custom.</param>
         /// <param name="links">links.</param>
@@ -227,8 +227,9 @@ namespace TebexCheckout.Model
         public bool CompleteAutoRedirect { get; set; }
 
         /// <summary>
-        /// Gets or Sets RecurringItems
+        /// The subscription rows in this basket. A basket may contain more than one subscription, alongside one-time rows.
         /// </summary>
+        /// <value>The subscription rows in this basket. A basket may contain more than one subscription, alongside one-time rows.</value>
         [DataMember(Name = "recurring_items", EmitDefaultValue = false)]
         public List<Object> RecurringItems { get; set; }
 

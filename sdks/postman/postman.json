@@ -17,7 +17,7 @@
                 "description": "This API call allows the complete checkout flow (create basket, add items, add sale) to be made in a single API call, for when the Seller is managing the basket locally. **This endpoint requires prior approval - please contact your account manager.**",
                  "item": [
                             {
-                                "name": "Create a checkout request",
+                                "name": "singleAndSubscription",
                                 "request": {
                                     "method": "POST",
                                     "header": [
@@ -36,7 +36,7 @@
                                     ],
                                     "body": {
                                         "mode": "raw",
-                                        "raw": "{\n \"basket\": \"<string>\",\n \"items\": \"<string>\",\n \"sale\": \"<string>\"\n}",
+                                        "raw": "{\n  \"basket\" : {\n    \"first_name\" : \"Neil\",\n    \"last_name\" : \"McNeil\",\n    \"email\" : \"example@tebex.io\",\n    \"ip\" : \"203.0.113.10\",\n    \"return_url\" : \"https://tebex.io\",\n    \"complete_url\" : \"https://tebex.io\",\n    \"custom\" : {\n      \"trackingId\" : 127\n    }\n  },\n  \"items\" : [ {\n    \"package\" : {\n      \"name\" : \"1000 Gold\",\n      \"price\" : 1.27,\n      \"type\" : \"single\"\n    },\n    \"qty\" : 1\n  }, {\n    \"package\" : {\n      \"name\" : \"VIP Membership\",\n      \"price\" : 4.99,\n      \"type\" : \"subscription\",\n      \"expiry_period\" : \"month\",\n      \"expiry_length\" : 1\n    },\n    \"qty\" : 1\n  } ]\n}",
                                         "options": {
                                             "raw": {
                                                 "language": "json"
@@ -215,7 +215,7 @@
                         },
 	                        {
     "name": "/baskets/:ident/packages",
-                "description": "This adds a package (an object describing the product) to the basket `{ident}`. For subscriptions, **only one subscription item may be in a basket at a time**, and it cannot be included with one-time payment items. **This endpoint requires prior approval. Please contact your account manager.**",
+                "description": "This adds a package (an object describing the product) to the basket `{ident}`. Each request adds exactly **one** package.  A basket can hold both one-time (`single`) and `subscription` packages. To build a mixed basket, call this endpoint once per package against the same basket, for example one request with the one-time package and a second request with the subscription package. Two packages cannot be sent in the same request.  For a subscription, set `package.type` to `subscription` and provide `package.expiry_period` and `package.expiry_length`. When the basket is paid, each subscription package creates its own recurring payment (`tbx-r-` reference). One-time packages in the same basket are charged once. By default, a basket containing a subscription can only be paid with payment methods that support recurring billing.  **This endpoint requires prior approval. Please contact your account manager.**",
                  "item": [
                             {
                                 "name": "Add a package to the basket",
@@ -264,7 +264,7 @@
                                         "query": [
                                         ]
                                     },
-                                    "description": "This adds a package (an object describing the product) to the basket `{ident}`. For subscriptions, **only one subscription item may be in a basket at a time**, and it cannot be included with one-time payment items. **This endpoint requires prior approval. Please contact your account manager.**"
+                                    "description": "This adds a package (an object describing the product) to the basket `{ident}`. Each request adds exactly **one** package.  A basket can hold both one-time (`single`) and `subscription` packages. To build a mixed basket, call this endpoint once per package against the same basket, for example one request with the one-time package and a second request with the subscription package. Two packages cannot be sent in the same request.  For a subscription, set `package.type` to `subscription` and provide `package.expiry_period` and `package.expiry_length`. When the basket is paid, each subscription package creates its own recurring payment (`tbx-r-` reference). One-time packages in the same basket are charged once. By default, a basket containing a subscription can only be paid with payment methods that support recurring billing.  **This endpoint requires prior approval. Please contact your account manager.**"
                                 }
                             }
                             ]

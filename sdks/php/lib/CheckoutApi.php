@@ -128,7 +128,7 @@ class CheckoutApi
      *
      * Create a checkout request
      *
-     * @param  \TebexCheckout\Model\CheckoutRequest $checkout_request Provide a &#x60;Basket&#x60;, an array of &#x60;Packages&#x60; to be added to the basket, and an optional &#x60;Sale&#x60; to complete the full checkout flow in one call. **Only one subscription item may be in the basket at a time.** (optional)
+     * @param  \TebexCheckout\Model\CheckoutRequest $checkout_request Provide a &#x60;Basket&#x60;, an array of &#x60;items&#x60; to be added to the basket, and an optional &#x60;Sale&#x60; to complete the full checkout flow in one call.  Each entry in &#x60;items&#x60; holds exactly one &#x60;package&#x60;. A basket can hold both one-time (&#x60;single&#x60;) and &#x60;subscription&#x60; packages: add a separate &#x60;items&#x60; entry for each package. Do not put two &#x60;package&#x60; fields in the same entry. See the &#x60;singleAndSubscription&#x60; example. When the basket is paid, each subscription package creates its own recurring payment (&#x60;tbx-r-&#x60; reference), and one-time packages are charged once. (optional)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['checkout'] to see the possible values for this operation
      *
      * @throws \TebexCheckout\ApiException on non-2xx response or if the response body is not in the expected format
@@ -146,7 +146,7 @@ class CheckoutApi
      *
      * Create a checkout request
      *
-     * @param  \TebexCheckout\Model\CheckoutRequest $checkout_request Provide a &#x60;Basket&#x60;, an array of &#x60;Packages&#x60; to be added to the basket, and an optional &#x60;Sale&#x60; to complete the full checkout flow in one call. **Only one subscription item may be in the basket at a time.** (optional)
+     * @param  \TebexCheckout\Model\CheckoutRequest $checkout_request Provide a &#x60;Basket&#x60;, an array of &#x60;items&#x60; to be added to the basket, and an optional &#x60;Sale&#x60; to complete the full checkout flow in one call.  Each entry in &#x60;items&#x60; holds exactly one &#x60;package&#x60;. A basket can hold both one-time (&#x60;single&#x60;) and &#x60;subscription&#x60; packages: add a separate &#x60;items&#x60; entry for each package. Do not put two &#x60;package&#x60; fields in the same entry. See the &#x60;singleAndSubscription&#x60; example. When the basket is paid, each subscription package creates its own recurring payment (&#x60;tbx-r-&#x60; reference), and one-time packages are charged once. (optional)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['checkout'] to see the possible values for this operation
      *
      * @throws \TebexCheckout\ApiException on non-2xx response or if the response body is not in the expected format
@@ -270,7 +270,7 @@ class CheckoutApi
      *
      * Create a checkout request
      *
-     * @param  \TebexCheckout\Model\CheckoutRequest $checkout_request Provide a &#x60;Basket&#x60;, an array of &#x60;Packages&#x60; to be added to the basket, and an optional &#x60;Sale&#x60; to complete the full checkout flow in one call. **Only one subscription item may be in the basket at a time.** (optional)
+     * @param  \TebexCheckout\Model\CheckoutRequest $checkout_request Provide a &#x60;Basket&#x60;, an array of &#x60;items&#x60; to be added to the basket, and an optional &#x60;Sale&#x60; to complete the full checkout flow in one call.  Each entry in &#x60;items&#x60; holds exactly one &#x60;package&#x60;. A basket can hold both one-time (&#x60;single&#x60;) and &#x60;subscription&#x60; packages: add a separate &#x60;items&#x60; entry for each package. Do not put two &#x60;package&#x60; fields in the same entry. See the &#x60;singleAndSubscription&#x60; example. When the basket is paid, each subscription package creates its own recurring payment (&#x60;tbx-r-&#x60; reference), and one-time packages are charged once. (optional)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['checkout'] to see the possible values for this operation
      *
      * @throws \InvalidArgumentException
@@ -291,7 +291,7 @@ class CheckoutApi
      *
      * Create a checkout request
      *
-     * @param  \TebexCheckout\Model\CheckoutRequest $checkout_request Provide a &#x60;Basket&#x60;, an array of &#x60;Packages&#x60; to be added to the basket, and an optional &#x60;Sale&#x60; to complete the full checkout flow in one call. **Only one subscription item may be in the basket at a time.** (optional)
+     * @param  \TebexCheckout\Model\CheckoutRequest $checkout_request Provide a &#x60;Basket&#x60;, an array of &#x60;items&#x60; to be added to the basket, and an optional &#x60;Sale&#x60; to complete the full checkout flow in one call.  Each entry in &#x60;items&#x60; holds exactly one &#x60;package&#x60;. A basket can hold both one-time (&#x60;single&#x60;) and &#x60;subscription&#x60; packages: add a separate &#x60;items&#x60; entry for each package. Do not put two &#x60;package&#x60; fields in the same entry. See the &#x60;singleAndSubscription&#x60; example. When the basket is paid, each subscription package creates its own recurring payment (&#x60;tbx-r-&#x60; reference), and one-time packages are charged once. (optional)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['checkout'] to see the possible values for this operation
      *
      * @throws \InvalidArgumentException
@@ -341,7 +341,7 @@ class CheckoutApi
     /**
      * Create request for operation 'checkout'
      *
-     * @param  \TebexCheckout\Model\CheckoutRequest $checkout_request Provide a &#x60;Basket&#x60;, an array of &#x60;Packages&#x60; to be added to the basket, and an optional &#x60;Sale&#x60; to complete the full checkout flow in one call. **Only one subscription item may be in the basket at a time.** (optional)
+     * @param  \TebexCheckout\Model\CheckoutRequest $checkout_request Provide a &#x60;Basket&#x60;, an array of &#x60;items&#x60; to be added to the basket, and an optional &#x60;Sale&#x60; to complete the full checkout flow in one call.  Each entry in &#x60;items&#x60; holds exactly one &#x60;package&#x60;. A basket can hold both one-time (&#x60;single&#x60;) and &#x60;subscription&#x60; packages: add a separate &#x60;items&#x60; entry for each package. Do not put two &#x60;package&#x60; fields in the same entry. See the &#x60;singleAndSubscription&#x60; example. When the basket is paid, each subscription package creates its own recurring payment (&#x60;tbx-r-&#x60; reference), and one-time packages are charged once. (optional)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['checkout'] to see the possible values for this operation
      *
      * @throws \InvalidArgumentException

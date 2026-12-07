@@ -324,6 +324,7 @@ Basket.prototype['complete_url'] = undefined;
 Basket.prototype['complete_auto_redirect'] = undefined;
 
 /**
+ * The subscription rows in this basket. A basket may contain more than one subscription, alongside one-time rows.
  * @member {Array.<Object>} recurring_items
  */
 Basket.prototype['recurring_items'] = undefined;

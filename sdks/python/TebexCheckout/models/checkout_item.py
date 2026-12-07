@@ -26,7 +26,7 @@ from typing_extensions import Self
 
 class CheckoutItem(BaseModel):
     """
-    An item added to a basket as part of the `/checkout` request.
+    An item added to a basket as part of the `/checkout` request. Each item holds exactly one `package`. To add several packages, for example a one-time package and a subscription package, add one item per package.
     """ # noqa: E501
     package: Optional[Package] = None
     qty: Optional[StrictInt] = Field(default=None, description="The quantity of `package` to add to the basket. This must be provided alongside `package`, not inside it - a `qty` nested within the package object is silently ignored and the item is added with a quantity of 1.")

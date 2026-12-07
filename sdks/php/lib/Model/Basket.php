@@ -1073,7 +1073,7 @@ class Basket implements ModelInterface, ArrayAccess, \JsonSerializable
     /**
      * Sets recurring_items
      *
-     * @param object[]|null $recurring_items recurring_items
+     * @param object[]|null $recurring_items The subscription rows in this basket. A basket may contain more than one subscription, alongside one-time rows.
      *
      * @return self
      */

@@ -66,7 +66,7 @@ class PriceDetails implements ModelInterface, ArrayAccess, \JsonSerializable
         'balance' => 'float',
         'sales' => '\TebexCheckout\Model\Sale[]',
         'giftcards' => 'object[]',
-        'recurring' => 'bool',
+        'recurring' => '\TebexCheckout\Model\PriceDetailsRecurring',
         'username' => 'string',
         'round_up' => 'float'
     ];
@@ -106,7 +106,7 @@ class PriceDetails implements ModelInterface, ArrayAccess, \JsonSerializable
         'balance' => false,
         'sales' => false,
         'giftcards' => false,
-        'recurring' => false,
+        'recurring' => true,
         'username' => false,
         'round_up' => true
     ];
@@ -579,7 +579,7 @@ class PriceDetails implements ModelInterface, ArrayAccess, \JsonSerializable
     /**
      * Gets recurring
      *
-     * @return bool|null
+     * @return \TebexCheckout\Model\PriceDetailsRecurring|null
      */
     public function getRecurring()
     {
@@ -589,14 +589,21 @@ class PriceDetails implements ModelInterface, ArrayAccess, \JsonSerializable
     /**
      * Sets recurring
      *
-     * @param bool|null $recurring Contains recurring amount. Limited to 1 subscription package in the basket at a time.
+     * @param \TebexCheckout\Model\PriceDetailsRecurring|null $recurring recurring
      *
      * @return self
      */
     public function setRecurring($recurring)
     {
         if (is_null($recurring)) {
-            throw new \InvalidArgumentException('non-nullable recurring cannot be null');
+            array_push($this->openAPINullablesSetToNull, 'recurring');
+        } else {
+            $nullablesSetToNull = $this->getOpenAPINullablesSetToNull();
+            $index = array_search('recurring', $nullablesSetToNull);
+            if ($index !== FALSE) {
+                unset($nullablesSetToNull[$index]);
+                $this->setOpenAPINullablesSetToNull($nullablesSetToNull);
+            }
         }
         $this->container['recurring'] = $recurring;
 

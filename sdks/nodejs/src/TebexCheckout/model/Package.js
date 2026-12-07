@@ -109,18 +109,19 @@ Package.prototype['name'] = undefined;
 Package.prototype['price'] = undefined;
 
 /**
+ * Either `single` for a one-time payment or `subscription` for a recurring payment. When omitted, the request-level `type` is used (default `single`). A basket can contain both types; add each package as a separate item.
  * @member {module:TebexCheckout/model/Package.TypeEnum} type
  */
 Package.prototype['type'] = undefined;
 
 /**
- * The renewal period of this item
+ * The renewal period of this item. Required together with `expiry_length` when `type` is `subscription`; without a valid value the item is charged once and no recurring payment is created.
  * @member {module:TebexCheckout/model/Package.ExpiryPeriodEnum} expiry_period
  */
 Package.prototype['expiry_period'] = undefined;
 
 /**
- * An integer representing the number of `expiry_periods` that make up the renewal period.
+ * An integer representing the number of `expiry_periods` that make up the renewal period. Required when `type` is `subscription`; without it the item is charged once and no recurring payment is created.
  * @member {Number} expiry_length
  */
 Package.prototype['expiry_length'] = undefined;

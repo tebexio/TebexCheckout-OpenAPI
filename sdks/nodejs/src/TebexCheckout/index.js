@@ -46,6 +46,7 @@ import PaymentSubjectPaymentMethod from './model/PaymentSubjectPaymentMethod';
 import PaymentSubjectPrice from './model/PaymentSubjectPrice';
 import PaymentSubjectProductsInner from './model/PaymentSubjectProductsInner';
 import PriceDetails from './model/PriceDetails';
+import PriceDetailsRecurring from './model/PriceDetailsRecurring';
 import RecurringPayment from './model/RecurringPayment';
 import RecurringPaymentAmount from './model/RecurringPaymentAmount';
 import RecurringPaymentLinks from './model/RecurringPaymentLinks';
@@ -301,6 +302,12 @@ export {
      * @property {module:TebexCheckout/model/PriceDetails}
      */
     PriceDetails,
+
+    /**
+     * The PriceDetailsRecurring model constructor.
+     * @property {module:TebexCheckout/model/PriceDetailsRecurring}
+     */
+    PriceDetailsRecurring,
 
     /**
      * The RecurringPayment model constructor.

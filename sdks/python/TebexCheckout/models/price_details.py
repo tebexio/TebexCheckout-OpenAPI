@@ -18,8 +18,9 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictFloat, StrictInt, StrictStr
+from pydantic import BaseModel, ConfigDict, Field, StrictFloat, StrictInt, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional, Union
+from TebexCheckout.models.price_details_recurring import PriceDetailsRecurring
 from TebexCheckout.models.sale import Sale
 from typing import Optional, Set
 from typing_extensions import Self
@@ -36,7 +37,7 @@ class PriceDetails(BaseModel):
     balance: Optional[Union[StrictFloat, StrictInt]] = None
     sales: Optional[List[Sale]] = None
     giftcards: Optional[List[Dict[str, Any]]] = None
-    recurring: Optional[StrictBool] = Field(default=None, description="Contains recurring amount. Limited to 1 subscription package in the basket at a time.")
+    recurring: Optional[PriceDetailsRecurring] = None
     username: Optional[StrictStr] = None
     round_up: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, alias="roundUp")
     __properties: ClassVar[List[str]] = ["fullPrice", "subTotal", "discounts", "total", "tax", "balance", "sales", "giftcards", "recurring", "username", "roundUp"]
@@ -87,6 +88,14 @@ class PriceDetails(BaseModel):
                 if _item:
                     _items.append(_item.to_dict())
             _dict['sales'] = _items
+        # override the default output from pydantic by calling `to_dict()` of recurring
+        if self.recurring:
+            _dict['recurring'] = self.recurring.to_dict()
+        # set to None if recurring (nullable) is None
+        # and model_fields_set contains the field
+        if self.recurring is None and "recurring" in self.model_fields_set:
+            _dict['recurring'] = None
+
         # set to None if round_up (nullable) is None
         # and model_fields_set contains the field
         if self.round_up is None and "round_up" in self.model_fields_set:
@@ -112,7 +121,7 @@ class PriceDetails(BaseModel):
             "balance": obj.get("balance"),
             "sales": [Sale.from_dict(_item) for _item in obj["sales"]] if obj.get("sales") is not None else None,
             "giftcards": obj.get("giftcards"),
-            "recurring": obj.get("recurring"),
+            "recurring": PriceDetailsRecurring.from_dict(obj["recurring"]) if obj.get("recurring") is not None else None,
             "username": obj.get("username"),
             "roundUp": obj.get("roundUp")
         })

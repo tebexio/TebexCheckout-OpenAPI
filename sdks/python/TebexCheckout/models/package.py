@@ -29,9 +29,9 @@ class Package(BaseModel):
     """ # noqa: E501
     name: Optional[StrictStr] = Field(default=None, description="The name of the item being purchased. This should be user-friendly as it is shown to the customer on checkout and receipts.")
     price: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, description="A float (decimal describing the price of the package in your account currency)")
-    type: Optional[StrictStr] = None
-    expiry_period: Optional[StrictStr] = Field(default=None, description="The renewal period of this item")
-    expiry_length: Optional[StrictInt] = Field(default=None, description="An integer representing the number of `expiry_periods` that make up the renewal period.")
+    type: Optional[StrictStr] = Field(default=None, description="Either `single` for a one-time payment or `subscription` for a recurring payment. When omitted, the request-level `type` is used (default `single`). A basket can contain both types; add each package as a separate item.")
+    expiry_period: Optional[StrictStr] = Field(default=None, description="The renewal period of this item. Required together with `expiry_length` when `type` is `subscription`; without a valid value the item is charged once and no recurring payment is created.")
+    expiry_length: Optional[StrictInt] = Field(default=None, description="An integer representing the number of `expiry_periods` that make up the renewal period. Required when `type` is `subscription`; without it the item is charged once and no recurring payment is created.")
     custom: Optional[Dict[str, Any]] = Field(default=None, description="A map of data that is passed back to you via the webhook (for example, a tracking ID)")
     __properties: ClassVar[List[str]] = ["name", "price", "type", "expiry_period", "expiry_length", "custom"]
 

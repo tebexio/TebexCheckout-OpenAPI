@@ -45,7 +45,7 @@ class TestCreateBasketRequest(unittest.TestCase):
                 complete_auto_redirect = True,
                 country = 'US',
                 creator_code = '',
-                ip = '1.2.3.4'
+                ip = '203.0.113.10'
             )
         else:
             return CreateBasketRequest(

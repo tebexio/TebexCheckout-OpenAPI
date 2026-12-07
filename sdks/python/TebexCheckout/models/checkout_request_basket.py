@@ -18,7 +18,7 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, StrictStr
+from pydantic import BaseModel, ConfigDict, Field, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
 from typing import Optional, Set
 from typing_extensions import Self
@@ -30,10 +30,11 @@ class CheckoutRequestBasket(BaseModel):
     first_name: Optional[StrictStr] = None
     last_name: Optional[StrictStr] = None
     email: Optional[StrictStr] = None
+    ip: Optional[StrictStr] = Field(default=None, description="The IP address of the customer who will pay for this basket. This is the buyer's own IP address, not the IP of your server.  **Required when you call this endpoint from a backend server.** Optional otherwise: if it is left out or is not a valid IP address, Tebex fills it in from the address it sees when the customer opens checkout. Tebex uses it for fraud and risk screening and passes it to payment providers. It is also stored on the payment and on any recurring payments created from the basket. A valid IP you send is never replaced. If you send your server's IP, every customer appears to come from that one address, and legitimate payments may be challenged or blocked.")
     return_url: Optional[StrictStr] = None
     complete_url: Optional[StrictStr] = None
     custom: Optional[Dict[str, Any]] = None
-    __properties: ClassVar[List[str]] = ["first_name", "last_name", "email", "return_url", "complete_url", "custom"]
+    __properties: ClassVar[List[str]] = ["first_name", "last_name", "email", "ip", "return_url", "complete_url", "custom"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -89,6 +90,7 @@ class CheckoutRequestBasket(BaseModel):
             "first_name": obj.get("first_name"),
             "last_name": obj.get("last_name"),
             "email": obj.get("email"),
+            "ip": obj.get("ip"),
             "return_url": obj.get("return_url"),
             "complete_url": obj.get("complete_url"),
             "custom": obj.get("custom")

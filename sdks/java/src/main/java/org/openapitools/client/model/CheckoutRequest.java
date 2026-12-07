@@ -54,7 +54,7 @@ import TebexCheckout.JSON;
 /**
  * CheckoutRequest
  */
-@javax.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", date = "2026-11-04T11:46:13.008171534-06:00[America/Chicago]", comments = "Generator version: 7.5.0")
+@javax.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", date = "2026-12-07T08:13:37.992203894-06:00[America/Chicago]", comments = "Generator version: 7.5.0")
 public class CheckoutRequest {
   public static final String SERIALIZED_NAME_BASKET = "basket";
   @SerializedName(SERIALIZED_NAME_BASKET)
@@ -104,7 +104,7 @@ public class CheckoutRequest {
   }
 
    /**
-   * An array of &#x60;Packages&#x60; in the basket.
+   * The packages to add to the basket. Use one entry per package; one-time and subscription packages can be mixed by adding a separate entry for each.
    * @return items
   **/
   @javax.annotation.Nonnull

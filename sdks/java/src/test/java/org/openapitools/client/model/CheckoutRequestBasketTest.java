@@ -62,6 +62,14 @@ public class CheckoutRequestBasketTest {
     }
 
     /**
+     * Test the property 'ip'
+     */
+    @Test
+    public void ipTest() {
+        // TODO: test ip
+    }
+
+    /**
      * Test the property 'returnUrl'
      */
     @Test

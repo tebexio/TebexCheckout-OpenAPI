@@ -52,7 +52,7 @@ import TebexCheckout.JSON;
 /**
  * BasketRow
  */
-@javax.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", date = "2026-11-04T11:46:13.008171534-06:00[America/Chicago]", comments = "Generator version: 7.5.0")
+@javax.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", date = "2026-12-07T08:13:37.992203894-06:00[America/Chicago]", comments = "Generator version: 7.5.0")
 public class BasketRow {
   public static final String SERIALIZED_NAME_ID = "id";
   @SerializedName(SERIALIZED_NAME_ID)
@@ -412,7 +412,7 @@ public class BasketRow {
   }
 
    /**
-   * Get recurringPrice
+   * The per-unit renewal price of this row if it is a subscription (multiply by &#x60;quantity&#x60;; before tax and discounts), otherwise &#x60;null&#x60;.
    * @return recurringPrice
   **/
   @javax.annotation.Nullable

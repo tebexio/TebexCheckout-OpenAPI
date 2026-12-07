@@ -48,9 +48,9 @@ import java.util.Set;
 import TebexCheckout.JSON;
 
 /**
- * An item added to a basket as part of the &#x60;/checkout&#x60; request.
+ * An item added to a basket as part of the &#x60;/checkout&#x60; request. Each item holds exactly one &#x60;package&#x60;. To add several packages, for example a one-time package and a subscription package, add one item per package.
  */
-@javax.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", date = "2026-11-04T11:46:13.008171534-06:00[America/Chicago]", comments = "Generator version: 7.5.0")
+@javax.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", date = "2026-12-07T08:13:37.992203894-06:00[America/Chicago]", comments = "Generator version: 7.5.0")
 public class CheckoutItem {
   public static final String SERIALIZED_NAME_PACKAGE = "package";
   @SerializedName(SERIALIZED_NAME_PACKAGE)

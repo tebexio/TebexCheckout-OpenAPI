@@ -206,6 +206,7 @@ BasketRow.prototype['custom'] = undefined;
 BasketRow.prototype['image_url'] = undefined;
 
 /**
+ * The per-unit renewal price of this row if it is a subscription (multiply by `quantity`; before tax and discounts), otherwise `null`.
  * @member {Number} recurring_price
  */
 BasketRow.prototype['recurring_price'] = undefined;

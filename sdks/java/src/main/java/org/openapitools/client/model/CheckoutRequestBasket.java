@@ -49,7 +49,7 @@ import TebexCheckout.JSON;
 /**
  * An object containing the customer&#39;s information, relevant links, and any custom tracking data.
  */
-@javax.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", date = "2026-11-04T11:46:13.008171534-06:00[America/Chicago]", comments = "Generator version: 7.5.0")
+@javax.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", date = "2026-12-07T08:13:37.992203894-06:00[America/Chicago]", comments = "Generator version: 7.5.0")
 public class CheckoutRequestBasket {
   public static final String SERIALIZED_NAME_FIRST_NAME = "first_name";
   @SerializedName(SERIALIZED_NAME_FIRST_NAME)
@@ -62,6 +62,10 @@ public class CheckoutRequestBasket {
   public static final String SERIALIZED_NAME_EMAIL = "email";
   @SerializedName(SERIALIZED_NAME_EMAIL)
   private String email;
+
+  public static final String SERIALIZED_NAME_IP = "ip";
+  @SerializedName(SERIALIZED_NAME_IP)
+  private String ip;
 
   public static final String SERIALIZED_NAME_RETURN_URL = "return_url";
   @SerializedName(SERIALIZED_NAME_RETURN_URL)
@@ -135,6 +139,25 @@ public class CheckoutRequestBasket {
   }
 
 
+  public CheckoutRequestBasket ip(String ip) {
+    this.ip = ip;
+    return this;
+  }
+
+   /**
+   * The IP address of the customer who will pay for this basket. This is the buyer&#39;s own IP address, not the IP of your server.  **Required when you call this endpoint from a backend server.** Optional otherwise: if it is left out or is not a valid IP address, Tebex fills it in from the address it sees when the customer opens checkout. Tebex uses it for fraud and risk screening and passes it to payment providers. It is also stored on the payment and on any recurring payments created from the basket. A valid IP you send is never replaced. If you send your server&#39;s IP, every customer appears to come from that one address, and legitimate payments may be challenged or blocked.
+   * @return ip
+  **/
+  @javax.annotation.Nullable
+  public String getIp() {
+    return ip;
+  }
+
+  public void setIp(String ip) {
+    this.ip = ip;
+  }
+
+
   public CheckoutRequestBasket returnUrl(String returnUrl) {
     this.returnUrl = returnUrl;
     return this;
@@ -205,6 +228,7 @@ public class CheckoutRequestBasket {
     return Objects.equals(this.firstName, checkoutRequestBasket.firstName) &&
         Objects.equals(this.lastName, checkoutRequestBasket.lastName) &&
         Objects.equals(this.email, checkoutRequestBasket.email) &&
+        Objects.equals(this.ip, checkoutRequestBasket.ip) &&
         Objects.equals(this.returnUrl, checkoutRequestBasket.returnUrl) &&
         Objects.equals(this.completeUrl, checkoutRequestBasket.completeUrl) &&
         Objects.equals(this.custom, checkoutRequestBasket.custom);
@@ -212,7 +236,7 @@ public class CheckoutRequestBasket {
 
   @Override
   public int hashCode() {
-    return Objects.hash(firstName, lastName, email, returnUrl, completeUrl, custom);
+    return Objects.hash(firstName, lastName, email, ip, returnUrl, completeUrl, custom);
   }
 
   @Override
@@ -222,6 +246,7 @@ public class CheckoutRequestBasket {
     sb.append("    firstName: ").append(toIndentedString(firstName)).append("\n");
     sb.append("    lastName: ").append(toIndentedString(lastName)).append("\n");
     sb.append("    email: ").append(toIndentedString(email)).append("\n");
+    sb.append("    ip: ").append(toIndentedString(ip)).append("\n");
     sb.append("    returnUrl: ").append(toIndentedString(returnUrl)).append("\n");
     sb.append("    completeUrl: ").append(toIndentedString(completeUrl)).append("\n");
     sb.append("    custom: ").append(toIndentedString(custom)).append("\n");
@@ -250,6 +275,7 @@ public class CheckoutRequestBasket {
     openapiFields.add("first_name");
     openapiFields.add("last_name");
     openapiFields.add("email");
+    openapiFields.add("ip");
     openapiFields.add("return_url");
     openapiFields.add("complete_url");
     openapiFields.add("custom");
@@ -287,6 +313,9 @@ public class CheckoutRequestBasket {
       }
       if ((jsonObj.get("email") != null && !jsonObj.get("email").isJsonNull()) && !jsonObj.get("email").isJsonPrimitive()) {
         throw new IllegalArgumentException(String.format("Expected the field `email` to be a primitive type in the JSON string but got `%s`", jsonObj.get("email").toString()));
+      }
+      if ((jsonObj.get("ip") != null && !jsonObj.get("ip").isJsonNull()) && !jsonObj.get("ip").isJsonPrimitive()) {
+        throw new IllegalArgumentException(String.format("Expected the field `ip` to be a primitive type in the JSON string but got `%s`", jsonObj.get("ip").toString()));
       }
       if ((jsonObj.get("return_url") != null && !jsonObj.get("return_url").isJsonNull()) && !jsonObj.get("return_url").isJsonPrimitive()) {
         throw new IllegalArgumentException(String.format("Expected the field `return_url` to be a primitive type in the JSON string but got `%s`", jsonObj.get("return_url").toString()));

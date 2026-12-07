@@ -52,7 +52,7 @@ class Basket(BaseModel):
     cancel_url: Optional[StrictStr] = None
     complete_url: Optional[StrictStr] = None
     complete_auto_redirect: Optional[StrictBool] = None
-    recurring_items: Optional[List[Dict[str, Any]]] = None
+    recurring_items: Optional[List[Dict[str, Any]]] = Field(default=None, description="The subscription rows in this basket. A basket may contain more than one subscription, alongside one-time rows.")
     payment: Optional[Dict[str, Any]] = None
     custom: Optional[Dict[str, Any]] = None
     links: Optional[BasketLinks] = None

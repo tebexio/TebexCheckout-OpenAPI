@@ -22,6 +22,9 @@ tags:
 - description: "To start a transaction, a basket must be created. The basket, similar\
     \ to a standard eCommerce basket will contain the items that the customer is purchasing."
   name: Baskets
+- description: "Create a basket, add its items, and apply an optional sale in a single\
+    \ request."
+  name: Checkout
 - description: "Payments with reference IDs like `tbx-r-`. Can be paused, reeactivated,\
     \ and cancelled provided a valid reference id."
   name: Recurring Payments
@@ -96,11 +99,14 @@ paths:
       - application/json
   /baskets/{ident}/packages:
     post:
-      description: "This adds a package (an object describing the product) to the\
-        \ basket `{ident}`. For subscriptions, **only one subscription item may be\
-        \ in a basket at a time**, and it cannot be included with one-time payment\
-        \ items. **This endpoint requires prior approval. Please contact your account\
-        \ manager.**"
+      description: |-
+        This adds a package (an object describing the product) to the basket `{ident}`. Each request adds exactly **one** package.
+
+        A basket can hold both one-time (`single`) and `subscription` packages. To build a mixed basket, call this endpoint once per package against the same basket, for example one request with the one-time package and a second request with the subscription package. Two packages cannot be sent in the same request.
+
+        For a subscription, set `package.type` to `subscription` and provide `package.expiry_period` and `package.expiry_length`. When the basket is paid, each subscription package creates its own recurring payment (`tbx-r-` reference). One-time packages in the same basket are charged once. By default, a basket containing a subscription can only be paid with payment methods that support recurring billing.
+
+        **This endpoint requires prior approval. Please contact your account manager.**
       operationId: addPackage
       parameters:
       - description: The basket identifier.
@@ -218,11 +224,40 @@ paths:
       requestBody:
         content:
           application/json:
+            examples:
+              singleAndSubscription:
+                description: "Two separate `items` entries, one for the one-time package\
+                  \ and one for the subscription package."
+                summary: One-time package and subscription package in the same basket
+                value:
+                  basket:
+                    first_name: Neil
+                    last_name: McNeil
+                    email: example@tebex.io
+                    ip: 203.0.113.10
+                    return_url: https://tebex.io
+                    complete_url: https://tebex.io
+                    custom:
+                      trackingId: 127
+                  items:
+                  - package:
+                      name: 1000 Gold
+                      price: 1.27
+                      type: single
+                    qty: 1
+                  - package:
+                      name: VIP Membership
+                      price: 4.99
+                      type: subscription
+                      expiry_period: month
+                      expiry_length: 1
+                    qty: 1
             schema:
               $ref: '#/components/schemas/checkout_request'
-        description: "Provide a `Basket`, an array of `Packages` to be added to the\
-          \ basket, and an optional `Sale` to complete the full checkout flow in one\
-          \ call. **Only one subscription item may be in the basket at a time.**"
+        description: |-
+          Provide a `Basket`, an array of `items` to be added to the basket, and an optional `Sale` to complete the full checkout flow in one call.
+
+          Each entry in `items` holds exactly one `package`. A basket can hold both one-time (`single`) and `subscription` packages: add a separate `items` entry for each package. Do not put two `package` fields in the same entry. See the `singleAndSubscription` example. When the basket is paid, each subscription package creates its own recurring payment (`tbx-r-` reference), and one-time packages are charged once.
       responses:
         "200":
           content:
@@ -512,7 +547,9 @@ components:
           type: string
       type: object
     CheckoutItem:
-      description: An item added to a basket as part of the `/checkout` request.
+      description: "An item added to a basket as part of the `/checkout` request.\
+        \ Each item holds exactly one `package`. To add several packages, for example\
+        \ a one-time package and a subscription package, add one item per package."
       properties:
         package:
           $ref: '#/components/schemas/Package'
@@ -828,6 +865,8 @@ components:
           example: false
           type: boolean
         recurring_items:
+          description: "The subscription rows in this basket. A basket may contain\
+            \ more than one subscription, alongside one-time rows."
           items:
             type: object
           type: array
@@ -856,13 +895,19 @@ components:
           format: float
           type: number
         type:
+          description: "Either `single` for a one-time payment or `subscription` for\
+            \ a recurring payment. When omitted, the request-level `type` is used\
+            \ (default `single`). A basket can contain both types; add each package\
+            \ as a separate item."
           enum:
           - single
           - subscription
           example: subscription
           type: string
         expiry_period:
-          description: The renewal period of this item
+          description: The renewal period of this item. Required together with `expiry_length`
+            when `type` is `subscription`; without a valid value the item is charged
+            once and no recurring payment is created.
           enum:
           - day
           - month
@@ -871,7 +916,8 @@ components:
           type: string
         expiry_length:
           description: An integer representing the number of `expiry_periods` that
-            make up the renewal period.
+            make up the renewal period. Required when `type` is `subscription`; without
+            it the item is charged once and no recurring payment is created.
           example: 3
           type: integer
         custom:
@@ -986,6 +1032,8 @@ components:
           type: string
           example: null
         recurring_price:
+          description: "The per-unit renewal price of this row if it is a subscription\
+            \ (multiply by `quantity`; before tax and discounts), otherwise `null`."
           format: float
           nullable: true
           type: number
@@ -1097,9 +1145,7 @@ components:
             $ref: '#/components/schemas/GiftCard'
           type: array
         recurring:
-          description: Contains recurring amount. Limited to 1 subscription package
-            in the basket at a time.
-          type: boolean
+          $ref: '#/components/schemas/PriceDetails_recurring'
         username:
           type: string
         roundUp:
@@ -1514,14 +1560,14 @@ components:
           example: 2
           type: integer
         type:
+          default: single
           description: "The type of payment, either `single` for one-time payments\
-            \ or `subscription`."
+            \ or `subscription`. Only used when `package.type` is not set; `package.type`\
+            \ takes precedence. Defaults to `single`."
           enum:
           - single
           - subscription
           example: single
-          required:
-          - single
           type: string
         revenue_share:
           description: An array of payment destination objects describing how the
@@ -1537,6 +1583,7 @@ components:
         first_name: Neil
         last_name: McNeil
         email: example@tebex.io
+        ip: 203.0.113.10
         return_url: https://tebex.io
         complete_url: https://tebex.io
         custom:
@@ -1553,6 +1600,13 @@ components:
           type: string
         email:
           type: string
+        ip:
+          description: |-
+            The IP address of the customer who will pay for this basket. This is the buyer's own IP address, not the IP of your server.
+
+            **Required when you call this endpoint from a backend server.** Optional otherwise: if it is left out or is not a valid IP address, Tebex fills it in from the address it sees when the customer opens checkout. Tebex uses it for fraud and risk screening and passes it to payment providers. It is also stored on the payment and on any recurring payments created from the basket. A valid IP you send is never replaced. If you send your server's IP, every customer appears to come from that one address, and legitimate payments may be challenged or blocked.
+          example: 203.0.113.10
+          type: string
         return_url:
           type: string
         complete_url:
@@ -1565,7 +1619,9 @@ components:
         basket:
           $ref: '#/components/schemas/checkout_request_basket'
         items:
-          description: An array of `Packages` in the basket.
+          description: The packages to add to the basket. Use one entry per package;
+            one-time and subscription packages can be mixed by adding a separate entry
+            for each.
           items:
             $ref: '#/components/schemas/CheckoutItem'
           type: array
@@ -1674,9 +1730,11 @@ components:
           type: string
           example: null
         ip:
-          description: The IP address of the customer using this basket. Provide the
-            IP if creating a basket on your server backend.
-          example: 1.2.3.4
+          description: |-
+            The IP address of the customer who will pay for this basket. This is the buyer's own IP address, not the IP of your server.
+
+            **Required when you call this endpoint from a backend server.** Optional otherwise: if it is left out or is not a valid IP address, Tebex fills it in from the address it sees when the customer opens checkout. Tebex uses it for fraud and risk screening and passes it to payment providers. It is also stored on the payment and on any recurring payments created from the basket. A valid IP you send is never replaced. If you send your server's IP, every customer appears to come from that one address, and legitimate payments may be challenged or blocked.
+          example: 203.0.113.10
           type: string
       type: object
     BasketRow_meta_limits_user:
@@ -1816,6 +1874,23 @@ components:
           example: 1.27
           format: float
           type: number
+      type: object
+    PriceDetails_recurring:
+      description: "Legacy field. It is only populated for baskets that use the removed\
+        \ basket-level `type`, and is otherwise `null`. A basket can contain more\
+        \ than one subscription. Use `rows[].recurring_price` for each subscription\
+        \ row's renewal price."
+      nullable: true
+      properties:
+        amount:
+          format: float
+          type: number
+        tax:
+          format: float
+          type: number
+        period:
+          example: P1M
+          type: string
       type: object
     Payment_status:
       example:

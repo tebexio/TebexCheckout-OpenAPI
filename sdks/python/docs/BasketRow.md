@@ -20,7 +20,7 @@ Name | Type | Description | Notes
 **meta** | [**BasketRowMeta**](BasketRowMeta.md) |  | [optional] 
 **custom** | **object** |  | [optional] 
 **image_url** | **str** |  | [optional] 
-**recurring_price** | **float** |  | [optional] 
+**recurring_price** | **float** | The per-unit renewal price of this row if it is a subscription (multiply by &#x60;quantity&#x60;; before tax and discounts), otherwise &#x60;null&#x60;. | [optional] 
 
 ## Example
 

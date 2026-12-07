@@ -869,7 +869,7 @@ class BasketRow implements ModelInterface, ArrayAccess, \JsonSerializable
     /**
      * Sets recurring_price
      *
-     * @param float|null $recurring_price recurring_price
+     * @param float|null $recurring_price The per-unit renewal price of this row if it is a subscription (multiply by `quantity`; before tax and discounts), otherwise `null`.
      *
      * @return self
      */

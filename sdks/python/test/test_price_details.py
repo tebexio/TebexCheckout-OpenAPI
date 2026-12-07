@@ -53,7 +53,10 @@ class TestPriceDetails(unittest.TestCase):
                 giftcards = [
                     TebexCheckout.models.gift_card.GiftCard()
                     ],
-                recurring = True,
+                recurring = TebexCheckout.models.price_details_recurring.PriceDetails_recurring(
+                    amount = 1.337, 
+                    tax = 1.337, 
+                    period = 'P1M', ),
                 username = '',
                 round_up = 1.337
             )

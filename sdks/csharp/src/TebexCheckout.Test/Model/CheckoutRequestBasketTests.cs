@@ -83,6 +83,15 @@ namespace TebexCheckout.Test.Model
         }
 
         /// <summary>
+        /// Test the property 'Ip'
+        /// </summary>
+        [Fact]
+        public void IpTest()
+        {
+            // TODO unit test for the property 'Ip'
+        }
+
+        /// <summary>
         /// Test the property 'ReturnUrl'
         /// </summary>
         [Fact]

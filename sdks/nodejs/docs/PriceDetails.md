@@ -12,7 +12,7 @@ Name | Type | Description | Notes
 **balance** | **Number** |  | [optional] 
 **sales** | [**[Sale]**](Sale.md) |  | [optional] 
 **giftcards** | **[Object]** |  | [optional] 
-**recurring** | **Boolean** | Contains recurring amount. Limited to 1 subscription package in the basket at a time. | [optional] 
+**recurring** | [**PriceDetailsRecurring**](PriceDetailsRecurring.md) |  | [optional] 
 **username** | **String** |  | [optional] 
 **roundUp** | **Number** |  | [optional] 
 

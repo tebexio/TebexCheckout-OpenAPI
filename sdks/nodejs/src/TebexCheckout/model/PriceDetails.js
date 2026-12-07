@@ -12,6 +12,7 @@
  */
 
 import ApiClient from '../ApiClient';
+import PriceDetailsRecurring from './PriceDetailsRecurring';
 import Sale from './Sale';
 
 /**
@@ -73,7 +74,7 @@ class PriceDetails {
                 obj['giftcards'] = ApiClient.convertToType(data['giftcards'], [Object]);
             }
             if (data.hasOwnProperty('recurring')) {
-                obj['recurring'] = ApiClient.convertToType(data['recurring'], 'Boolean');
+                obj['recurring'] = PriceDetailsRecurring.constructFromObject(data['recurring']);
             }
             if (data.hasOwnProperty('username')) {
                 obj['username'] = ApiClient.convertToType(data['username'], 'String');
@@ -108,6 +109,10 @@ class PriceDetails {
         // ensure the json data is an array
         if (!Array.isArray(data['giftcards'])) {
             throw new Error("Expected the field `giftcards` to be an array in the JSON data but got " + data['giftcards']);
+        }
+        // validate the optional field `recurring`
+        if (data['recurring']) { // data not null
+          PriceDetailsRecurring.validateJSON(data['recurring']);
         }
         // ensure the json data is a string
         if (data['username'] && !(typeof data['username'] === 'string' || data['username'] instanceof String)) {
@@ -163,8 +168,7 @@ PriceDetails.prototype['sales'] = undefined;
 PriceDetails.prototype['giftcards'] = undefined;
 
 /**
- * Contains recurring amount. Limited to 1 subscription package in the basket at a time.
- * @member {Boolean} recurring
+ * @member {module:TebexCheckout/model/PriceDetailsRecurring} recurring
  */
 PriceDetails.prototype['recurring'] = undefined;
 

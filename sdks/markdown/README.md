@@ -54,6 +54,7 @@ All URIs are relative to *https://checkout.tebex.io/api*
  - [Payment_products_inner_paid_price](./Models/Payment_products_inner_paid_price.md)
  - [Payment_status](./Models/Payment_status.md)
  - [PriceDetails](./Models/PriceDetails.md)
+ - [PriceDetails_recurring](./Models/PriceDetails_recurring.md)
  - [RecurringPayment](./Models/RecurringPayment.md)
  - [RecurringPaymentSubject](./Models/RecurringPaymentSubject.md)
  - [RecurringPaymentSubject_price](./Models/RecurringPaymentSubject_price.md)

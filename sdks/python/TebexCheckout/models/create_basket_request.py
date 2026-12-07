@@ -36,7 +36,7 @@ class CreateBasketRequest(BaseModel):
     complete_auto_redirect: Optional[StrictBool] = Field(default=None, description="Automatically redirect to the complete_url provided")
     country: Optional[StrictStr] = Field(default=None, description="An ISO 3166-1 alpha-2 character code representing the customer's country.")
     creator_code: Optional[StrictStr] = Field(default=None, description="The creator code is used to share a percentage of the payment with another party. See more about creator codes at https://docs.tebex.io/creators/tebex-control-panel/engagement/creator-codes")
-    ip: Optional[StrictStr] = Field(default=None, description="The IP address of the customer using this basket. Provide the IP if creating a basket on your server backend.")
+    ip: Optional[StrictStr] = Field(default=None, description="The IP address of the customer who will pay for this basket. This is the buyer's own IP address, not the IP of your server.  **Required when you call this endpoint from a backend server.** Optional otherwise: if it is left out or is not a valid IP address, Tebex fills it in from the address it sees when the customer opens checkout. Tebex uses it for fraud and risk screening and passes it to payment providers. It is also stored on the payment and on any recurring payments created from the basket. A valid IP you send is never replaced. If you send your server's IP, every customer appears to come from that one address, and legitimate payments may be challenged or blocked.")
     __properties: ClassVar[List[str]] = ["return_url", "complete_url", "custom", "first_name", "last_name", "email", "complete_auto_redirect", "country", "creator_code", "ip"]
 
     model_config = ConfigDict(

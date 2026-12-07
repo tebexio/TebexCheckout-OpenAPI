@@ -31,7 +31,7 @@ class AddPackageRequest(BaseModel):
     """ # noqa: E501
     package: Optional[Package] = None
     qty: Optional[StrictInt] = Field(default=None, description="The quantity of `package` in this basket. This is not the total quantity of overall items in the basket.")
-    type: Optional[StrictStr] = Field(default=None, description="The type of payment, either `single` for one-time payments or `subscription`.")
+    type: Optional[StrictStr] = Field(default='single', description="The type of payment, either `single` for one-time payments or `subscription`. Only used when `package.type` is not set; `package.type` takes precedence. Defaults to `single`.")
     revenue_share: Optional[List[Optional[RevenueShare]]] = Field(default=None, description="An array of payment destination objects describing how the purchase should be split between multiple wallets. **Only available with pre-agreement from Tebex.**")
     __properties: ClassVar[List[str]] = ["package", "qty", "type", "revenue_share"]
 
@@ -108,7 +108,7 @@ class AddPackageRequest(BaseModel):
         _obj = cls.model_validate({
             "package": Package.from_dict(obj["package"]) if obj.get("package") is not None else None,
             "qty": obj.get("qty"),
-            "type": obj.get("type"),
+            "type": obj.get("type") if obj.get("type") is not None else 'single',
             "revenue_share": [RevenueShare.from_dict(_item) for _item in obj["revenue_share"]] if obj.get("revenue_share") is not None else None
         })
         return _obj

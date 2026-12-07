@@ -24,6 +24,7 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import org.openapitools.client.model.PriceDetailsRecurring;
 import org.openapitools.client.model.Sale;
 import org.openapitools.jackson.nullable.JsonNullable;
 
@@ -54,7 +55,7 @@ import TebexCheckout.JSON;
 /**
  * PriceDetails
  */
-@javax.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", date = "2026-11-04T11:46:13.008171534-06:00[America/Chicago]", comments = "Generator version: 7.5.0")
+@javax.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", date = "2026-12-07T08:13:37.992203894-06:00[America/Chicago]", comments = "Generator version: 7.5.0")
 public class PriceDetails {
   public static final String SERIALIZED_NAME_FULL_PRICE = "fullPrice";
   @SerializedName(SERIALIZED_NAME_FULL_PRICE)
@@ -90,7 +91,7 @@ public class PriceDetails {
 
   public static final String SERIALIZED_NAME_RECURRING = "recurring";
   @SerializedName(SERIALIZED_NAME_RECURRING)
-  private Boolean recurring;
+  private PriceDetailsRecurring recurring;
 
   public static final String SERIALIZED_NAME_USERNAME = "username";
   @SerializedName(SERIALIZED_NAME_USERNAME)
@@ -279,21 +280,21 @@ public class PriceDetails {
   }
 
 
-  public PriceDetails recurring(Boolean recurring) {
+  public PriceDetails recurring(PriceDetailsRecurring recurring) {
     this.recurring = recurring;
     return this;
   }
 
    /**
-   * Contains recurring amount. Limited to 1 subscription package in the basket at a time.
+   * Get recurring
    * @return recurring
   **/
   @javax.annotation.Nullable
-  public Boolean getRecurring() {
+  public PriceDetailsRecurring getRecurring() {
     return recurring;
   }
 
-  public void setRecurring(Boolean recurring) {
+  public void setRecurring(PriceDetailsRecurring recurring) {
     this.recurring = recurring;
   }
 
@@ -470,6 +471,10 @@ public class PriceDetails {
       // ensure the optional json data is an array if present
       if (jsonObj.get("giftcards") != null && !jsonObj.get("giftcards").isJsonNull() && !jsonObj.get("giftcards").isJsonArray()) {
         throw new IllegalArgumentException(String.format("Expected the field `giftcards` to be an array in the JSON string but got `%s`", jsonObj.get("giftcards").toString()));
+      }
+      // validate the optional field `recurring`
+      if (jsonObj.get("recurring") != null && !jsonObj.get("recurring").isJsonNull()) {
+        PriceDetailsRecurring.validateJsonElement(jsonObj.get("recurring"));
       }
       if ((jsonObj.get("username") != null && !jsonObj.get("username").isJsonNull()) && !jsonObj.get("username").isJsonPrimitive()) {
         throw new IllegalArgumentException(String.format("Expected the field `username` to be a primitive type in the JSON string but got `%s`", jsonObj.get("username").toString()));

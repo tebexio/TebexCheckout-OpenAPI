@@ -41,7 +41,7 @@ namespace TebexCheckout.Model
         /// Initializes a new instance of the <see cref="CheckoutRequest" /> class.
         /// </summary>
         /// <param name="basket">basket (required).</param>
-        /// <param name="items">An array of &#x60;Packages&#x60; in the basket. (required).</param>
+        /// <param name="items">The packages to add to the basket. Use one entry per package; one-time and subscription packages can be mixed by adding a separate entry for each. (required).</param>
         /// <param name="sale">sale.</param>
         public CheckoutRequest(CheckoutRequestBasket basket = default(CheckoutRequestBasket), List<CheckoutItem> items = default(List<CheckoutItem>), Sale sale = default(Sale))
         {
@@ -67,9 +67,9 @@ namespace TebexCheckout.Model
         public CheckoutRequestBasket Basket { get; set; }
 
         /// <summary>
-        /// An array of &#x60;Packages&#x60; in the basket.
+        /// The packages to add to the basket. Use one entry per package; one-time and subscription packages can be mixed by adding a separate entry for each.
         /// </summary>
-        /// <value>An array of &#x60;Packages&#x60; in the basket.</value>
+        /// <value>The packages to add to the basket. Use one entry per package; one-time and subscription packages can be mixed by adding a separate entry for each.</value>
         [DataMember(Name = "items", IsRequired = true, EmitDefaultValue = true)]
         public List<CheckoutItem> Items { get; set; }
 

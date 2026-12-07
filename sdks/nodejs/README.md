@@ -181,6 +181,7 @@ Class | Method | HTTP request | Description
  - [TebexCheckoutApi.PaymentSubjectPrice](docs/PaymentSubjectPrice.md)
  - [TebexCheckoutApi.PaymentSubjectProductsInner](docs/PaymentSubjectProductsInner.md)
  - [TebexCheckoutApi.PriceDetails](docs/PriceDetails.md)
+ - [TebexCheckoutApi.PriceDetailsRecurring](docs/PriceDetailsRecurring.md)
  - [TebexCheckoutApi.RecurringPayment](docs/RecurringPayment.md)
  - [TebexCheckoutApi.RecurringPaymentAmount](docs/RecurringPaymentAmount.md)
  - [TebexCheckoutApi.RecurringPaymentLinks](docs/RecurringPaymentLinks.md)

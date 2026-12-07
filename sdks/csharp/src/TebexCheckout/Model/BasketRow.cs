@@ -50,7 +50,7 @@ namespace TebexCheckout.Model
         /// <param name="meta">meta.</param>
         /// <param name="custom">custom.</param>
         /// <param name="imageUrl">imageUrl.</param>
-        /// <param name="recurringPrice">recurringPrice.</param>
+        /// <param name="recurringPrice">The per-unit renewal price of this row if it is a subscription (multiply by &#x60;quantity&#x60;; before tax and discounts), otherwise &#x60;null&#x60;..</param>
         public BasketRow(int id = default(int), int basket = default(int), int? package = default(int?), int varOverride = default(int), int quantity = default(int), int? server = default(int?), float price = default(float), int? giftUsernameId = default(int?), Object options = default(Object), bool recurring = default(bool), string recurringPeriod = default(string), DateTime? recurringNextPaymentDate = default(DateTime?), BasketRowMeta meta = default(BasketRowMeta), Object custom = default(Object), string imageUrl = default(string), float? recurringPrice = default(float?))
         {
             this.Id = id;
@@ -171,8 +171,9 @@ namespace TebexCheckout.Model
         public string ImageUrl { get; set; }
 
         /// <summary>
-        /// Gets or Sets RecurringPrice
+        /// The per-unit renewal price of this row if it is a subscription (multiply by &#x60;quantity&#x60;; before tax and discounts), otherwise &#x60;null&#x60;.
         /// </summary>
+        /// <value>The per-unit renewal price of this row if it is a subscription (multiply by &#x60;quantity&#x60;; before tax and discounts), otherwise &#x60;null&#x60;.</value>
         [DataMember(Name = "recurring_price", EmitDefaultValue = true)]
         public float? RecurringPrice { get; set; }
 

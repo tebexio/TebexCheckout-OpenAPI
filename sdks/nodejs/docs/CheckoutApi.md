@@ -28,7 +28,7 @@ tebex_checkout_auth_basic.password = 'YOUR PASSWORD';
 
 let apiInstance = new TebexCheckoutApi.CheckoutApi();
 let opts = {
-  'checkoutRequest': new TebexCheckoutApi.CheckoutRequest() // CheckoutRequest | Provide a `Basket`, an array of `Packages` to be added to the basket, and an optional `Sale` to complete the full checkout flow in one call. **Only one subscription item may be in the basket at a time.**
+  'checkoutRequest': {"basket":{"first_name":"Neil","last_name":"McNeil","email":"example@tebex.io","ip":"203.0.113.10","return_url":"https://tebex.io","complete_url":"https://tebex.io","custom":{"trackingId":127}},"items":[{"package":{"name":"1000 Gold","price":1.27,"type":"single"},"qty":1},{"package":{"name":"VIP Membership","price":4.99,"type":"subscription","expiry_period":"month","expiry_length":1},"qty":1}]} // CheckoutRequest | Provide a `Basket`, an array of `items` to be added to the basket, and an optional `Sale` to complete the full checkout flow in one call.  Each entry in `items` holds exactly one `package`. A basket can hold both one-time (`single`) and `subscription` packages: add a separate `items` entry for each package. Do not put two `package` fields in the same entry. See the `singleAndSubscription` example. When the basket is paid, each subscription package creates its own recurring payment (`tbx-r-` reference), and one-time packages are charged once.
 };
 apiInstance.checkout(opts, (error, data, response) => {
   if (error) {
@@ -44,7 +44,7 @@ apiInstance.checkout(opts, (error, data, response) => {
 
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
- **checkoutRequest** | [**CheckoutRequest**](CheckoutRequest.md)| Provide a &#x60;Basket&#x60;, an array of &#x60;Packages&#x60; to be added to the basket, and an optional &#x60;Sale&#x60; to complete the full checkout flow in one call. **Only one subscription item may be in the basket at a time.** | [optional] 
+ **checkoutRequest** | [**CheckoutRequest**](CheckoutRequest.md)| Provide a &#x60;Basket&#x60;, an array of &#x60;items&#x60; to be added to the basket, and an optional &#x60;Sale&#x60; to complete the full checkout flow in one call.  Each entry in &#x60;items&#x60; holds exactly one &#x60;package&#x60;. A basket can hold both one-time (&#x60;single&#x60;) and &#x60;subscription&#x60; packages: add a separate &#x60;items&#x60; entry for each package. Do not put two &#x60;package&#x60; fields in the same entry. See the &#x60;singleAndSubscription&#x60; example. When the basket is paid, each subscription package creates its own recurring payment (&#x60;tbx-r-&#x60; reference), and one-time packages are charged once. | [optional] 
 
 ### Return type
 

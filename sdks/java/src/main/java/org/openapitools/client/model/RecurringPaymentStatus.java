@@ -49,7 +49,7 @@ import TebexCheckout.JSON;
 /**
  * The current status of the recurring payment. A recurring payment with a scheduled upgrade has status &#x60;id&#x60; 9 with description &#x60;Pending Upgrade&#x60;; it remains active and returns to &#x60;Active&#x60; once the upgrade is applied at the next renewal.
  */
-@javax.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", date = "2026-11-04T11:46:13.008171534-06:00[America/Chicago]", comments = "Generator version: 7.5.0")
+@javax.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", date = "2026-12-07T08:13:37.992203894-06:00[America/Chicago]", comments = "Generator version: 7.5.0")
 public class RecurringPaymentStatus {
   public static final String SERIALIZED_NAME_ID = "id";
   @SerializedName(SERIALIZED_NAME_ID)

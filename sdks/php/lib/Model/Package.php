@@ -442,7 +442,7 @@ class Package implements ModelInterface, ArrayAccess, \JsonSerializable
     /**
      * Sets type
      *
-     * @param string|null $type type
+     * @param string|null $type Either `single` for a one-time payment or `subscription` for a recurring payment. When omitted, the request-level `type` is used (default `single`). A basket can contain both types; add each package as a separate item.
      *
      * @return self
      */
@@ -479,7 +479,7 @@ class Package implements ModelInterface, ArrayAccess, \JsonSerializable
     /**
      * Sets expiry_period
      *
-     * @param string|null $expiry_period The renewal period of this item
+     * @param string|null $expiry_period The renewal period of this item. Required together with `expiry_length` when `type` is `subscription`; without a valid value the item is charged once and no recurring payment is created.
      *
      * @return self
      */
@@ -516,7 +516,7 @@ class Package implements ModelInterface, ArrayAccess, \JsonSerializable
     /**
      * Sets expiry_length
      *
-     * @param int|null $expiry_length An integer representing the number of `expiry_periods` that make up the renewal period.
+     * @param int|null $expiry_length An integer representing the number of `expiry_periods` that make up the renewal period. Required when `type` is `subscription`; without it the item is charged once and no recurring payment is created.
      *
      * @return self
      */

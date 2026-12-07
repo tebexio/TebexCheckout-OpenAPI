@@ -72,6 +72,12 @@
       //expect(instance).to.be();
     });
 
+    it('should have the property ip (base name: "ip")', function() {
+      // uncomment below and update the code to test the property ip
+      //var instance = new TebexCheckoutApi.CheckoutRequestBasket();
+      //expect(instance).to.be();
+    });
+
     it('should have the property returnUrl (base name: "return_url")', function() {
       // uncomment below and update the code to test the property returnUrl
       //var instance = new TebexCheckoutApi.CheckoutRequestBasket();

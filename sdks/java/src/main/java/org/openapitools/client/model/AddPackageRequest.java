@@ -53,7 +53,7 @@ import TebexCheckout.JSON;
 /**
  * AddPackageRequest
  */
-@javax.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", date = "2026-11-04T11:46:13.008171534-06:00[America/Chicago]", comments = "Generator version: 7.5.0")
+@javax.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", date = "2026-12-07T08:13:37.992203894-06:00[America/Chicago]", comments = "Generator version: 7.5.0")
 public class AddPackageRequest {
   public static final String SERIALIZED_NAME_PACKAGE = "package";
   @SerializedName(SERIALIZED_NAME_PACKAGE)
@@ -64,7 +64,7 @@ public class AddPackageRequest {
   private Integer qty;
 
   /**
-   * The type of payment, either &#x60;single&#x60; for one-time payments or &#x60;subscription&#x60;.
+   * The type of payment, either &#x60;single&#x60; for one-time payments or &#x60;subscription&#x60;. Only used when &#x60;package.type&#x60; is not set; &#x60;package.type&#x60; takes precedence. Defaults to &#x60;single&#x60;.
    */
   @JsonAdapter(TypeEnum.Adapter.class)
   public enum TypeEnum {
@@ -117,7 +117,7 @@ public class AddPackageRequest {
 
   public static final String SERIALIZED_NAME_TYPE = "type";
   @SerializedName(SERIALIZED_NAME_TYPE)
-  private TypeEnum type;
+  private TypeEnum type = TypeEnum.SINGLE;
 
   public static final String SERIALIZED_NAME_REVENUE_SHARE = "revenue_share";
   @SerializedName(SERIALIZED_NAME_REVENUE_SHARE)
@@ -170,7 +170,7 @@ public class AddPackageRequest {
   }
 
    /**
-   * The type of payment, either &#x60;single&#x60; for one-time payments or &#x60;subscription&#x60;.
+   * The type of payment, either &#x60;single&#x60; for one-time payments or &#x60;subscription&#x60;. Only used when &#x60;package.type&#x60; is not set; &#x60;package.type&#x60; takes precedence. Defaults to &#x60;single&#x60;.
    * @return type
   **/
   @javax.annotation.Nullable

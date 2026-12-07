@@ -108,6 +108,15 @@ class CheckoutRequestBasketTest extends TestCase
     }
 
     /**
+     * Test attribute "ip"
+     */
+    public function testPropertyIp()
+    {
+        // TODO: implement
+        self::markTestIncomplete('Not implemented');
+    }
+
+    /**
      * Test attribute "return_url"
      */
     public function testPropertyReturnUrl()

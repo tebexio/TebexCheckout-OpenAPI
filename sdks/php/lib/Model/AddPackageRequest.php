@@ -280,7 +280,7 @@ class AddPackageRequest implements ModelInterface, ArrayAccess, \JsonSerializabl
     {
         $this->setIfExists('package', $data ?? [], null);
         $this->setIfExists('qty', $data ?? [], null);
-        $this->setIfExists('type', $data ?? [], null);
+        $this->setIfExists('type', $data ?? [], 'single');
         $this->setIfExists('revenue_share', $data ?? [], null);
     }
 
@@ -402,7 +402,7 @@ class AddPackageRequest implements ModelInterface, ArrayAccess, \JsonSerializabl
     /**
      * Sets type
      *
-     * @param string|null $type The type of payment, either `single` for one-time payments or `subscription`.
+     * @param string|null $type The type of payment, either `single` for one-time payments or `subscription`. Only used when `package.type` is not set; `package.type` takes precedence. Defaults to `single`.
      *
      * @return self
      */

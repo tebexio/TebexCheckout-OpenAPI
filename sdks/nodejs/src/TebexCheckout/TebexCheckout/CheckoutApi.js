@@ -47,7 +47,7 @@ export default class CheckoutApi {
      * Create a checkout request
      * This API call allows the complete checkout flow (create basket, add items, add sale) to be made in a single API call, for when the Seller is managing the basket locally. **This endpoint requires prior approval - please contact your account manager.**
      * @param {Object} opts Optional parameters
-     * @param {module:TebexCheckout/model/CheckoutRequest} [checkoutRequest] Provide a `Basket`, an array of `Packages` to be added to the basket, and an optional `Sale` to complete the full checkout flow in one call. **Only one subscription item may be in the basket at a time.**
+     * @param {module:TebexCheckout/model/CheckoutRequest} [checkoutRequest] Provide a `Basket`, an array of `items` to be added to the basket, and an optional `Sale` to complete the full checkout flow in one call.  Each entry in `items` holds exactly one `package`. A basket can hold both one-time (`single`) and `subscription` packages: add a separate `items` entry for each package. Do not put two `package` fields in the same entry. See the `singleAndSubscription` example. When the basket is paid, each subscription package creates its own recurring payment (`tbx-r-` reference), and one-time packages are charged once.
      * @param {module:TebexCheckout/TebexCheckout/CheckoutApi~checkoutCallback} callback The callback function, accepting three arguments: error, data, response
      * data is of type: {@link module:TebexCheckout/model/Basket}
      */

@@ -31,7 +31,7 @@ namespace TebexCheckout.TebexCheckout
         /// Add a package to the basket
         /// </summary>
         /// <remarks>
-        /// This adds a package (an object describing the product) to the basket &#x60;{ident}&#x60;. For subscriptions, **only one subscription item may be in a basket at a time**, and it cannot be included with one-time payment items. **This endpoint requires prior approval. Please contact your account manager.**
+        /// This adds a package (an object describing the product) to the basket &#x60;{ident}&#x60;. Each request adds exactly **one** package.  A basket can hold both one-time (&#x60;single&#x60;) and &#x60;subscription&#x60; packages. To build a mixed basket, call this endpoint once per package against the same basket, for example one request with the one-time package and a second request with the subscription package. Two packages cannot be sent in the same request.  For a subscription, set &#x60;package.type&#x60; to &#x60;subscription&#x60; and provide &#x60;package.expiry_period&#x60; and &#x60;package.expiry_length&#x60;. When the basket is paid, each subscription package creates its own recurring payment (&#x60;tbx-r-&#x60; reference). One-time packages in the same basket are charged once. By default, a basket containing a subscription can only be paid with payment methods that support recurring billing.  **This endpoint requires prior approval. Please contact your account manager.**
         /// </remarks>
         /// <exception cref="TebexCheckout.Client.ApiException">Thrown when fails to make API call</exception>
         /// <param name="ident">The basket identifier.</param>
@@ -44,7 +44,7 @@ namespace TebexCheckout.TebexCheckout
         /// Add a package to the basket
         /// </summary>
         /// <remarks>
-        /// This adds a package (an object describing the product) to the basket &#x60;{ident}&#x60;. For subscriptions, **only one subscription item may be in a basket at a time**, and it cannot be included with one-time payment items. **This endpoint requires prior approval. Please contact your account manager.**
+        /// This adds a package (an object describing the product) to the basket &#x60;{ident}&#x60;. Each request adds exactly **one** package.  A basket can hold both one-time (&#x60;single&#x60;) and &#x60;subscription&#x60; packages. To build a mixed basket, call this endpoint once per package against the same basket, for example one request with the one-time package and a second request with the subscription package. Two packages cannot be sent in the same request.  For a subscription, set &#x60;package.type&#x60; to &#x60;subscription&#x60; and provide &#x60;package.expiry_period&#x60; and &#x60;package.expiry_length&#x60;. When the basket is paid, each subscription package creates its own recurring payment (&#x60;tbx-r-&#x60; reference). One-time packages in the same basket are charged once. By default, a basket containing a subscription can only be paid with payment methods that support recurring billing.  **This endpoint requires prior approval. Please contact your account manager.**
         /// </remarks>
         /// <exception cref="TebexCheckout.Client.ApiException">Thrown when fails to make API call</exception>
         /// <param name="ident">The basket identifier.</param>
@@ -186,7 +186,7 @@ namespace TebexCheckout.TebexCheckout
         /// Add a package to the basket
         /// </summary>
         /// <remarks>
-        /// This adds a package (an object describing the product) to the basket &#x60;{ident}&#x60;. For subscriptions, **only one subscription item may be in a basket at a time**, and it cannot be included with one-time payment items. **This endpoint requires prior approval. Please contact your account manager.**
+        /// This adds a package (an object describing the product) to the basket &#x60;{ident}&#x60;. Each request adds exactly **one** package.  A basket can hold both one-time (&#x60;single&#x60;) and &#x60;subscription&#x60; packages. To build a mixed basket, call this endpoint once per package against the same basket, for example one request with the one-time package and a second request with the subscription package. Two packages cannot be sent in the same request.  For a subscription, set &#x60;package.type&#x60; to &#x60;subscription&#x60; and provide &#x60;package.expiry_period&#x60; and &#x60;package.expiry_length&#x60;. When the basket is paid, each subscription package creates its own recurring payment (&#x60;tbx-r-&#x60; reference). One-time packages in the same basket are charged once. By default, a basket containing a subscription can only be paid with payment methods that support recurring billing.  **This endpoint requires prior approval. Please contact your account manager.**
         /// </remarks>
         /// <exception cref="TebexCheckout.Client.ApiException">Thrown when fails to make API call</exception>
         /// <param name="ident">The basket identifier.</param>
@@ -200,7 +200,7 @@ namespace TebexCheckout.TebexCheckout
         /// Add a package to the basket
         /// </summary>
         /// <remarks>
-        /// This adds a package (an object describing the product) to the basket &#x60;{ident}&#x60;. For subscriptions, **only one subscription item may be in a basket at a time**, and it cannot be included with one-time payment items. **This endpoint requires prior approval. Please contact your account manager.**
+        /// This adds a package (an object describing the product) to the basket &#x60;{ident}&#x60;. Each request adds exactly **one** package.  A basket can hold both one-time (&#x60;single&#x60;) and &#x60;subscription&#x60; packages. To build a mixed basket, call this endpoint once per package against the same basket, for example one request with the one-time package and a second request with the subscription package. Two packages cannot be sent in the same request.  For a subscription, set &#x60;package.type&#x60; to &#x60;subscription&#x60; and provide &#x60;package.expiry_period&#x60; and &#x60;package.expiry_length&#x60;. When the basket is paid, each subscription package creates its own recurring payment (&#x60;tbx-r-&#x60; reference). One-time packages in the same basket are charged once. By default, a basket containing a subscription can only be paid with payment methods that support recurring billing.  **This endpoint requires prior approval. Please contact your account manager.**
         /// </remarks>
         /// <exception cref="TebexCheckout.Client.ApiException">Thrown when fails to make API call</exception>
         /// <param name="ident">The basket identifier.</param>
@@ -461,7 +461,7 @@ namespace TebexCheckout.TebexCheckout
         }
 
         /// <summary>
-        /// Add a package to the basket This adds a package (an object describing the product) to the basket &#x60;{ident}&#x60;. For subscriptions, **only one subscription item may be in a basket at a time**, and it cannot be included with one-time payment items. **This endpoint requires prior approval. Please contact your account manager.**
+        /// Add a package to the basket This adds a package (an object describing the product) to the basket &#x60;{ident}&#x60;. Each request adds exactly **one** package.  A basket can hold both one-time (&#x60;single&#x60;) and &#x60;subscription&#x60; packages. To build a mixed basket, call this endpoint once per package against the same basket, for example one request with the one-time package and a second request with the subscription package. Two packages cannot be sent in the same request.  For a subscription, set &#x60;package.type&#x60; to &#x60;subscription&#x60; and provide &#x60;package.expiry_period&#x60; and &#x60;package.expiry_length&#x60;. When the basket is paid, each subscription package creates its own recurring payment (&#x60;tbx-r-&#x60; reference). One-time packages in the same basket are charged once. By default, a basket containing a subscription can only be paid with payment methods that support recurring billing.  **This endpoint requires prior approval. Please contact your account manager.**
         /// </summary>
         /// <exception cref="TebexCheckout.Client.ApiException">Thrown when fails to make API call</exception>
         /// <param name="ident">The basket identifier.</param>
@@ -475,7 +475,7 @@ namespace TebexCheckout.TebexCheckout
         }
 
         /// <summary>
-        /// Add a package to the basket This adds a package (an object describing the product) to the basket &#x60;{ident}&#x60;. For subscriptions, **only one subscription item may be in a basket at a time**, and it cannot be included with one-time payment items. **This endpoint requires prior approval. Please contact your account manager.**
+        /// Add a package to the basket This adds a package (an object describing the product) to the basket &#x60;{ident}&#x60;. Each request adds exactly **one** package.  A basket can hold both one-time (&#x60;single&#x60;) and &#x60;subscription&#x60; packages. To build a mixed basket, call this endpoint once per package against the same basket, for example one request with the one-time package and a second request with the subscription package. Two packages cannot be sent in the same request.  For a subscription, set &#x60;package.type&#x60; to &#x60;subscription&#x60; and provide &#x60;package.expiry_period&#x60; and &#x60;package.expiry_length&#x60;. When the basket is paid, each subscription package creates its own recurring payment (&#x60;tbx-r-&#x60; reference). One-time packages in the same basket are charged once. By default, a basket containing a subscription can only be paid with payment methods that support recurring billing.  **This endpoint requires prior approval. Please contact your account manager.**
         /// </summary>
         /// <exception cref="TebexCheckout.Client.ApiException">Thrown when fails to make API call</exception>
         /// <param name="ident">The basket identifier.</param>
@@ -541,7 +541,7 @@ namespace TebexCheckout.TebexCheckout
         }
 
         /// <summary>
-        /// Add a package to the basket This adds a package (an object describing the product) to the basket &#x60;{ident}&#x60;. For subscriptions, **only one subscription item may be in a basket at a time**, and it cannot be included with one-time payment items. **This endpoint requires prior approval. Please contact your account manager.**
+        /// Add a package to the basket This adds a package (an object describing the product) to the basket &#x60;{ident}&#x60;. Each request adds exactly **one** package.  A basket can hold both one-time (&#x60;single&#x60;) and &#x60;subscription&#x60; packages. To build a mixed basket, call this endpoint once per package against the same basket, for example one request with the one-time package and a second request with the subscription package. Two packages cannot be sent in the same request.  For a subscription, set &#x60;package.type&#x60; to &#x60;subscription&#x60; and provide &#x60;package.expiry_period&#x60; and &#x60;package.expiry_length&#x60;. When the basket is paid, each subscription package creates its own recurring payment (&#x60;tbx-r-&#x60; reference). One-time packages in the same basket are charged once. By default, a basket containing a subscription can only be paid with payment methods that support recurring billing.  **This endpoint requires prior approval. Please contact your account manager.**
         /// </summary>
         /// <exception cref="TebexCheckout.Client.ApiException">Thrown when fails to make API call</exception>
         /// <param name="ident">The basket identifier.</param>
@@ -556,7 +556,7 @@ namespace TebexCheckout.TebexCheckout
         }
 
         /// <summary>
-        /// Add a package to the basket This adds a package (an object describing the product) to the basket &#x60;{ident}&#x60;. For subscriptions, **only one subscription item may be in a basket at a time**, and it cannot be included with one-time payment items. **This endpoint requires prior approval. Please contact your account manager.**
+        /// Add a package to the basket This adds a package (an object describing the product) to the basket &#x60;{ident}&#x60;. Each request adds exactly **one** package.  A basket can hold both one-time (&#x60;single&#x60;) and &#x60;subscription&#x60; packages. To build a mixed basket, call this endpoint once per package against the same basket, for example one request with the one-time package and a second request with the subscription package. Two packages cannot be sent in the same request.  For a subscription, set &#x60;package.type&#x60; to &#x60;subscription&#x60; and provide &#x60;package.expiry_period&#x60; and &#x60;package.expiry_length&#x60;. When the basket is paid, each subscription package creates its own recurring payment (&#x60;tbx-r-&#x60; reference). One-time packages in the same basket are charged once. By default, a basket containing a subscription can only be paid with payment methods that support recurring billing.  **This endpoint requires prior approval. Please contact your account manager.**
         /// </summary>
         /// <exception cref="TebexCheckout.Client.ApiException">Thrown when fails to make API call</exception>
         /// <param name="ident">The basket identifier.</param>

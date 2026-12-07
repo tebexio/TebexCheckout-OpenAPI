@@ -43,10 +43,10 @@ namespace TebexCheckout.Model
         /// <param name="balance">balance.</param>
         /// <param name="sales">sales.</param>
         /// <param name="giftcards">giftcards.</param>
-        /// <param name="recurring">Contains recurring amount. Limited to 1 subscription package in the basket at a time..</param>
+        /// <param name="recurring">recurring.</param>
         /// <param name="username">username.</param>
         /// <param name="roundUp">roundUp.</param>
-        public PriceDetails(float fullPrice = default(float), float subTotal = default(float), List<Object> discounts = default(List<Object>), float total = default(float), float tax = default(float), float balance = default(float), List<Sale> sales = default(List<Sale>), List<Object> giftcards = default(List<Object>), bool recurring = default(bool), string username = default(string), decimal? roundUp = default(decimal?))
+        public PriceDetails(float fullPrice = default(float), float subTotal = default(float), List<Object> discounts = default(List<Object>), float total = default(float), float tax = default(float), float balance = default(float), List<Sale> sales = default(List<Sale>), List<Object> giftcards = default(List<Object>), PriceDetailsRecurring recurring = default(PriceDetailsRecurring), string username = default(string), decimal? roundUp = default(decimal?))
         {
             this.FullPrice = fullPrice;
             this.SubTotal = subTotal;
@@ -110,11 +110,10 @@ namespace TebexCheckout.Model
         public List<Object> Giftcards { get; set; }
 
         /// <summary>
-        /// Contains recurring amount. Limited to 1 subscription package in the basket at a time.
+        /// Gets or Sets Recurring
         /// </summary>
-        /// <value>Contains recurring amount. Limited to 1 subscription package in the basket at a time.</value>
         [DataMember(Name = "recurring", EmitDefaultValue = true)]
-        public bool Recurring { get; set; }
+        public PriceDetailsRecurring Recurring { get; set; }
 
         /// <summary>
         /// Gets or Sets Username

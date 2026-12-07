@@ -39,6 +39,7 @@ class TestCheckoutRequestBasket(unittest.TestCase):
                 first_name = '',
                 last_name = '',
                 email = '',
+                ip = '203.0.113.10',
                 return_url = '',
                 complete_url = '',
                 custom = None

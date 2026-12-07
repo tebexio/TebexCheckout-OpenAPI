@@ -26,7 +26,7 @@ class CheckoutRequest {
      * Constructs a new <code>CheckoutRequest</code>.
      * @alias module:TebexCheckout/model/CheckoutRequest
      * @param basket {module:TebexCheckout/model/CheckoutRequestBasket} 
-     * @param items {Array.<module:TebexCheckout/model/CheckoutItem>} An array of `Packages` in the basket.
+     * @param items {Array.<module:TebexCheckout/model/CheckoutItem>} The packages to add to the basket. Use one entry per package; one-time and subscription packages can be mixed by adding a separate entry for each.
      */
     constructor(basket, items) { 
         
@@ -112,7 +112,7 @@ CheckoutRequest.RequiredProperties = ["basket", "items"];
 CheckoutRequest.prototype['basket'] = undefined;
 
 /**
- * An array of `Packages` in the basket.
+ * The packages to add to the basket. Use one entry per package; one-time and subscription packages can be mixed by adding a separate entry for each.
  * @member {Array.<module:TebexCheckout/model/CheckoutItem>} items
  */
 CheckoutRequest.prototype['items'] = undefined;

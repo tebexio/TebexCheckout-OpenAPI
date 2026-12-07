@@ -36,7 +36,7 @@ class TestCheckoutRequest(unittest.TestCase):
         model = CheckoutRequest()
         if include_optional:
             return CheckoutRequest(
-                basket = {"first_name":"Neil","last_name":"McNeil","email":"example@tebex.io","return_url":"https://tebex.io","complete_url":"https://tebex.io","custom":{"foo":"bar","trackingId":127,"list":["1","2","3"]}},
+                basket = {"first_name":"Neil","last_name":"McNeil","email":"example@tebex.io","ip":"203.0.113.10","return_url":"https://tebex.io","complete_url":"https://tebex.io","custom":{"foo":"bar","trackingId":127,"list":["1","2","3"]}},
                 items = [
                     TebexCheckout.models.checkout_item.CheckoutItem(
                         package = TebexCheckout.models.package.Package(
@@ -55,7 +55,7 @@ class TestCheckoutRequest(unittest.TestCase):
             )
         else:
             return CheckoutRequest(
-                basket = {"first_name":"Neil","last_name":"McNeil","email":"example@tebex.io","return_url":"https://tebex.io","complete_url":"https://tebex.io","custom":{"foo":"bar","trackingId":127,"list":["1","2","3"]}},
+                basket = {"first_name":"Neil","last_name":"McNeil","email":"example@tebex.io","ip":"203.0.113.10","return_url":"https://tebex.io","complete_url":"https://tebex.io","custom":{"foo":"bar","trackingId":127,"list":["1","2","3"]}},
                 items = [
                     TebexCheckout.models.checkout_item.CheckoutItem(
                         package = TebexCheckout.models.package.Package(

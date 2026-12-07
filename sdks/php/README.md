@@ -130,6 +130,7 @@ Class | Method | HTTP request | Description
 - [PaymentSubjectPrice](docs/Model/PaymentSubjectPrice.md)
 - [PaymentSubjectProductsInner](docs/Model/PaymentSubjectProductsInner.md)
 - [PriceDetails](docs/Model/PriceDetails.md)
+- [PriceDetailsRecurring](docs/Model/PriceDetailsRecurring.md)
 - [RecurringPayment](docs/Model/RecurringPayment.md)
 - [RecurringPaymentAmount](docs/Model/RecurringPaymentAmount.md)
 - [RecurringPaymentLinks](docs/Model/RecurringPaymentLinks.md)

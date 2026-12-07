@@ -27,7 +27,7 @@ using OpenAPIDateConverter = TebexCheckout.Client.OpenAPIDateConverter;
 namespace TebexCheckout.Model
 {
     /// <summary>
-    /// An item added to a basket as part of the &#x60;/checkout&#x60; request.
+    /// An item added to a basket as part of the &#x60;/checkout&#x60; request. Each item holds exactly one &#x60;package&#x60;. To add several packages, for example a one-time package and a subscription package, add one item per package.
     /// </summary>
     [DataContract(Name = "CheckoutItem")]
     public partial class CheckoutItem : IValidatableObject

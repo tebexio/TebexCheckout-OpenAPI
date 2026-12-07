@@ -48,6 +48,7 @@ from TebexCheckout.models.payment_subject_payment_method import PaymentSubjectPa
 from TebexCheckout.models.payment_subject_price import PaymentSubjectPrice
 from TebexCheckout.models.payment_subject_products_inner import PaymentSubjectProductsInner
 from TebexCheckout.models.price_details import PriceDetails
+from TebexCheckout.models.price_details_recurring import PriceDetailsRecurring
 from TebexCheckout.models.recurring_payment import RecurringPayment
 from TebexCheckout.models.recurring_payment_amount import RecurringPaymentAmount
 from TebexCheckout.models.recurring_payment_links import RecurringPaymentLinks

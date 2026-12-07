@@ -350,7 +350,7 @@ class CheckoutRequest implements ModelInterface, ArrayAccess, \JsonSerializable
     /**
      * Sets items
      *
-     * @param \TebexCheckout\Model\CheckoutItem[] $items An array of `Packages` in the basket.
+     * @param \TebexCheckout\Model\CheckoutItem[] $items The packages to add to the basket. Use one entry per package; one-time and subscription packages can be mixed by adding a separate entry for each.
      *
      * @return self
      */

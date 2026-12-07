@@ -57,6 +57,9 @@ class CheckoutRequestBasket {
             if (data.hasOwnProperty('email')) {
                 obj['email'] = ApiClient.convertToType(data['email'], 'String');
             }
+            if (data.hasOwnProperty('ip')) {
+                obj['ip'] = ApiClient.convertToType(data['ip'], 'String');
+            }
             if (data.hasOwnProperty('return_url')) {
                 obj['return_url'] = ApiClient.convertToType(data['return_url'], 'String');
             }
@@ -89,6 +92,10 @@ class CheckoutRequestBasket {
             throw new Error("Expected the field `email` to be a primitive type in the JSON string but got " + data['email']);
         }
         // ensure the json data is a string
+        if (data['ip'] && !(typeof data['ip'] === 'string' || data['ip'] instanceof String)) {
+            throw new Error("Expected the field `ip` to be a primitive type in the JSON string but got " + data['ip']);
+        }
+        // ensure the json data is a string
         if (data['return_url'] && !(typeof data['return_url'] === 'string' || data['return_url'] instanceof String)) {
             throw new Error("Expected the field `return_url` to be a primitive type in the JSON string but got " + data['return_url']);
         }
@@ -119,6 +126,12 @@ CheckoutRequestBasket.prototype['last_name'] = undefined;
  * @member {String} email
  */
 CheckoutRequestBasket.prototype['email'] = undefined;
+
+/**
+ * The IP address of the customer who will pay for this basket. This is the buyer's own IP address, not the IP of your server.  **Required when you call this endpoint from a backend server.** Optional otherwise: if it is left out or is not a valid IP address, Tebex fills it in from the address it sees when the customer opens checkout. Tebex uses it for fraud and risk screening and passes it to payment providers. It is also stored on the payment and on any recurring payments created from the basket. A valid IP you send is never replaced. If you send your server's IP, every customer appears to come from that one address, and legitimate payments may be challenged or blocked.
+ * @member {String} ip
+ */
+CheckoutRequestBasket.prototype['ip'] = undefined;
 
 /**
  * @member {String} return_url

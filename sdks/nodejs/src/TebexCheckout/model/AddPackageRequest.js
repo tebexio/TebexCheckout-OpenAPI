@@ -110,10 +110,11 @@ AddPackageRequest.prototype['package'] = undefined;
 AddPackageRequest.prototype['qty'] = undefined;
 
 /**
- * The type of payment, either `single` for one-time payments or `subscription`.
+ * The type of payment, either `single` for one-time payments or `subscription`. Only used when `package.type` is not set; `package.type` takes precedence. Defaults to `single`.
  * @member {module:TebexCheckout/model/AddPackageRequest.TypeEnum} type
+ * @default 'single'
  */
-AddPackageRequest.prototype['type'] = undefined;
+AddPackageRequest.prototype['type'] = 'single';
 
 /**
  * An array of payment destination objects describing how the purchase should be split between multiple wallets. **Only available with pre-agreement from Tebex.**

@@ -49,7 +49,7 @@ import TebexCheckout.JSON;
 /**
  * ModelPackage
  */
-@javax.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", date = "2026-11-04T11:46:13.008171534-06:00[America/Chicago]", comments = "Generator version: 7.5.0")
+@javax.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", date = "2026-12-07T08:13:37.992203894-06:00[America/Chicago]", comments = "Generator version: 7.5.0")
 public class ModelPackage {
   public static final String SERIALIZED_NAME_NAME = "name";
   @SerializedName(SERIALIZED_NAME_NAME)
@@ -60,7 +60,7 @@ public class ModelPackage {
   private Float price;
 
   /**
-   * Gets or Sets type
+   * Either &#x60;single&#x60; for a one-time payment or &#x60;subscription&#x60; for a recurring payment. When omitted, the request-level &#x60;type&#x60; is used (default &#x60;single&#x60;). A basket can contain both types; add each package as a separate item.
    */
   @JsonAdapter(TypeEnum.Adapter.class)
   public enum TypeEnum {
@@ -116,7 +116,7 @@ public class ModelPackage {
   private TypeEnum type;
 
   /**
-   * The renewal period of this item
+   * The renewal period of this item. Required together with &#x60;expiry_length&#x60; when &#x60;type&#x60; is &#x60;subscription&#x60;; without a valid value the item is charged once and no recurring payment is created.
    */
   @JsonAdapter(ExpiryPeriodEnum.Adapter.class)
   public enum ExpiryPeriodEnum {
@@ -228,7 +228,7 @@ public class ModelPackage {
   }
 
    /**
-   * Get type
+   * Either &#x60;single&#x60; for a one-time payment or &#x60;subscription&#x60; for a recurring payment. When omitted, the request-level &#x60;type&#x60; is used (default &#x60;single&#x60;). A basket can contain both types; add each package as a separate item.
    * @return type
   **/
   @javax.annotation.Nullable
@@ -247,7 +247,7 @@ public class ModelPackage {
   }
 
    /**
-   * The renewal period of this item
+   * The renewal period of this item. Required together with &#x60;expiry_length&#x60; when &#x60;type&#x60; is &#x60;subscription&#x60;; without a valid value the item is charged once and no recurring payment is created.
    * @return expiryPeriod
   **/
   @javax.annotation.Nullable
@@ -266,7 +266,7 @@ public class ModelPackage {
   }
 
    /**
-   * An integer representing the number of &#x60;expiry_periods&#x60; that make up the renewal period.
+   * An integer representing the number of &#x60;expiry_periods&#x60; that make up the renewal period. Required when &#x60;type&#x60; is &#x60;subscription&#x60;; without it the item is charged once and no recurring payment is created.
    * @return expiryLength
   **/
   @javax.annotation.Nullable

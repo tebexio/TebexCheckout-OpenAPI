@@ -31,7 +31,7 @@ class CheckoutRequest(BaseModel):
     CheckoutRequest
     """ # noqa: E501
     basket: CheckoutRequestBasket
-    items: List[CheckoutItem] = Field(description="An array of `Packages` in the basket.")
+    items: List[CheckoutItem] = Field(description="The packages to add to the basket. Use one entry per package; one-time and subscription packages can be mixed by adding a separate entry for each.")
     sale: Optional[Sale] = None
     __properties: ClassVar[List[str]] = ["basket", "items", "sale"]
 
