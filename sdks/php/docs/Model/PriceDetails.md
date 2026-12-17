@@ -12,7 +12,7 @@ Name | Type | Description | Notes
 **balance** | **float** |  | [optional]
 **sales** | [**\TebexCheckout\Model\Sale[]**](Sale.md) |  | [optional]
 **giftcards** | **object[]** |  | [optional]
-**recurring** | **bool** | Contains recurring amount. Limited to 1 subscription package in the basket at a time. | [optional]
+**recurring** | [**\TebexCheckout\Model\PriceDetailsRecurring**](PriceDetailsRecurring.md) |  | [optional]
 **username** | **string** |  | [optional]
 **round_up** | **float** |  | [optional]
 

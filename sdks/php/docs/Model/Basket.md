@@ -25,7 +25,7 @@ Name | Type | Description | Notes
 **cancel_url** | **string** |  | [optional]
 **complete_url** | **string** |  | [optional]
 **complete_auto_redirect** | **bool** |  | [optional]
-**recurring_items** | **object[]** |  | [optional]
+**recurring_items** | **object[]** | The subscription rows in this basket. A basket may contain more than one subscription, alongside one-time rows. | [optional]
 **payment** | [**\TebexCheckout\Model\Payment**](.md) |  | [optional]
 **custom** | **object** |  | [optional]
 **links** | [**\TebexCheckout\Model\BasketLinks**](BasketLinks.md) |  | [optional]

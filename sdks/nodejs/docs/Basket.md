@@ -25,7 +25,7 @@ Name | Type | Description | Notes
 **cancelUrl** | **String** |  | [optional] 
 **completeUrl** | **String** |  | [optional] 
 **completeAutoRedirect** | **Boolean** |  | [optional] 
-**recurringItems** | **[Object]** |  | [optional] 
+**recurringItems** | **[Object]** | The subscription rows in this basket. A basket may contain more than one subscription, alongside one-time rows. | [optional] 
 **payment** | [**Payment**](.md) |  | [optional] 
 **custom** | **Object** |  | [optional] 
 **links** | [**BasketLinks**](BasketLinks.md) |  | [optional] 

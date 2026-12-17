@@ -28,6 +28,7 @@ Models/Payment_products_inner_base_price.md
 Models/Payment_products_inner_paid_price.md
 Models/Payment_status.md
 Models/PriceDetails.md
+Models/PriceDetails_recurring.md
 Models/RecurringPayment.md
 Models/RecurringPaymentSubject.md
 Models/RecurringPaymentSubject_price.md

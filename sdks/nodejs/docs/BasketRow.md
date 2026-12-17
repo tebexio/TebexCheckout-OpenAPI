@@ -19,6 +19,6 @@ Name | Type | Description | Notes
 **meta** | [**BasketRowMeta**](BasketRowMeta.md) |  | [optional] 
 **custom** | **Object** |  | [optional] 
 **imageUrl** | **String** |  | [optional] 
-**recurringPrice** | **Number** |  | [optional] 
+**recurringPrice** | **Number** | The per-unit renewal price of this row if it is a subscription (multiply by &#x60;quantity&#x60;; before tax and discounts), otherwise &#x60;null&#x60;. | [optional] 
 
 

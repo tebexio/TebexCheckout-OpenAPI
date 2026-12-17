@@ -40,6 +40,7 @@ docs/PaymentSubjectPrice.md
 docs/PaymentSubjectProductsInner.md
 docs/PaymentsApi.md
 docs/PriceDetails.md
+docs/PriceDetailsRecurring.md
 docs/RecurringPayment.md
 docs/RecurringPaymentAmount.md
 docs/RecurringPaymentLinks.md
@@ -88,6 +89,7 @@ src/TebexCheckout.Test/Model/PaymentSubjectPriceTests.cs
 src/TebexCheckout.Test/Model/PaymentSubjectProductsInnerTests.cs
 src/TebexCheckout.Test/Model/PaymentSubjectTests.cs
 src/TebexCheckout.Test/Model/PaymentTests.cs
+src/TebexCheckout.Test/Model/PriceDetailsRecurringTests.cs
 src/TebexCheckout.Test/Model/PriceDetailsTests.cs
 src/TebexCheckout.Test/Model/RecurringPaymentAmountTests.cs
 src/TebexCheckout.Test/Model/RecurringPaymentLinksTests.cs
@@ -158,6 +160,7 @@ src/TebexCheckout/Model/PaymentSubjectPaymentMethod.cs
 src/TebexCheckout/Model/PaymentSubjectPrice.cs
 src/TebexCheckout/Model/PaymentSubjectProductsInner.cs
 src/TebexCheckout/Model/PriceDetails.cs
+src/TebexCheckout/Model/PriceDetailsRecurring.cs
 src/TebexCheckout/Model/RecurringPayment.cs
 src/TebexCheckout/Model/RecurringPaymentAmount.cs
 src/TebexCheckout/Model/RecurringPaymentLinks.cs

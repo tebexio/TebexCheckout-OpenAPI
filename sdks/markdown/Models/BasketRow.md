@@ -18,7 +18,7 @@
 | **meta** | [**BasketRow_meta**](BasketRow_meta.md) |  | [optional] [default to null] |
 | **custom** | [**Object**](.md) |  | [optional] [default to null] |
 | **image\_url** | **String** |  | [optional] [default to null] |
-| **recurring\_price** | **Float** |  | [optional] [default to null] |
+| **recurring\_price** | **Float** | The per-unit renewal price of this row if it is a subscription (multiply by &#x60;quantity&#x60;; before tax and discounts), otherwise &#x60;null&#x60;. | [optional] [default to null] |
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
 

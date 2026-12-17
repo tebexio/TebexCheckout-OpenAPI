@@ -17,3 +17,5 @@ order:
   - url: PUT /recurring-payments/{reference}/status
   - url: DELETE /recurring-payments/{reference}
   - url: POST /checkout
+assertions: # used by checkout_assertions_test.py
+  creator_code: '' # a valid creator code on the account; creator_code checks are skipped when empty

@@ -19,6 +19,6 @@ Name | Type | Description | Notes
 **meta** | [**\TebexCheckout\Model\BasketRowMeta**](BasketRowMeta.md) |  | [optional]
 **custom** | **object** |  | [optional]
 **image_url** | **string** |  | [optional]
-**recurring_price** | **float** |  | [optional]
+**recurring_price** | **float** | The per-unit renewal price of this row if it is a subscription (multiply by &#x60;quantity&#x60;; before tax and discounts), otherwise &#x60;null&#x60;. | [optional]
 
 [[Back to Model list]](../../README.md#models) [[Back to API list]](../../README.md#endpoints) [[Back to README]](../../README.md)
