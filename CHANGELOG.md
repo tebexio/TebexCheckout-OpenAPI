@@ -1,3 +1,34 @@
+# Checkout API v1.3.0
+-------
+The spec now matches what the Checkout API accepts and returns. Several fields the API already accepted or returned were missing from the spec or had the wrong type.
+
+- `username` can be sent on `POST /baskets`, `PUT /baskets/{ident}` and the `/checkout` basket. It is the customer's user ID on your platform. Projects that identify customers (for example game server stores) must set it before checkout; standalone projects can leave it out.
+    - `targetUsername` on `/checkout` items and on `POST /baskets/{ident}/packages` delivers that package to another user as a gift. It is returned as `rows[].gift_username_id`.
+    - Added a `usernameAndGift` request example to `POST /checkout`.
+- Documented other basket fields the API accepts:
+    - `POST /baskets`: `name`, `cancel_url`, `state_id`, `postal_code`, and `expires_at` (standalone projects only).
+    - `PUT /baskets/{ident}`: `email`, `username`, `ip`, `custom`, `return_url`, `complete_url` and `cancel_url`. The response is the updated `Basket`.
+    - `/checkout` basket: `name`, `country`, `state_id`, `postal_code`, `creator_code`, `complete_auto_redirect`, `cancel_url`, and `expires_at` (standalone projects only).
+    - `/checkout` items: item-level `type` and `revenue_share`.
+    - `POST /baskets/{ident}/packages`: top-level `custom`.
+    - `Package`: `id` and `trial_days` to start a free trial configured on a package in your project, `regional_currency_code` for `PUT /recurring-payments/{reference}`, and `week` as an `expiry_period`. `name` and `price` are required, and their limits are documented.
+    - `Sale`: `name`, `discount_type` and `amount` are required. Adding a sale replaces the sale previously added through the API; sales configured on your project still apply.
+- Added `GET /payments/{txnId}/invoice?type=txn_id`, which returns the invoice PDF for Checkout for Business payments.
+- Corrected response schemas to match the API:
+    - `Payment`: `customer.username` and `products[].username` are `PaymentUsername` objects, `decline_reason` is an object, `products[].id` is an integer, and `products[].variables` are objects. `revenue_share`, `coupons` and `gift_cards` have their own schemas. Added `creator_code`, `settled_at`, `base_currency` amounts, `products[].servers` and other fields.
+    - `Basket.payment` is a `BasketPayment` summary, not a `Payment`. `priceDetails.tax` is a `TaxDetails` object, or `0` before tax is calculated. Added schemas for the basket's `coupons`, `giftcards` and `priceDetails` discounts, sales and gift cards, and added `company_details`.
+    - `BasketRow.gift_username_id` is a string and `BasketRow.override` is a number.
+    - `RecurringPayment.amount` is a number (an object only for older recurring payments). Dates such as `paused_at` are `YYYY-MM-DD HH:MM:SS` strings. Added `period`.
+- Documented the error responses of every endpoint, including `401` and `403`, with their two body shapes: `ErrorResponse` (`application/problem+json`) and `PlainErrorResponse`. `ErrorResponse` now includes `error_code`, `field_details` and `meta`.
+- Recurring payments:
+    - `"immediate": false` only schedules price increases. Changing the billing frequency applies from the next renewal. The statuses that return `400` are listed.
+    - `DELETE /recurring-payments/{reference}` cancels at the next renewal and sets `cancellation_requested_at`.
+    - `paused_until` is optional. `PUT /recurring-payments/{reference}/status` returns `400`, not `422`, when the recurring payment is already in the requested state.
+    - All recurring payment status ids are listed.
+- Refunds: listed the reasons a refund is refused with `422`, and noted that the refunded payment usually has the status `Refund Pending`.
+- SDKs regenerated from the 1.3.0 spec. Models now accept response fields that the spec does not list, so new API fields no longer break parsing.
+    - SDK note: the model types listed under the response schema corrections change. Real API responses did not parse with the old types.
+
 # Checkout API v1.2.0
 -------
 - You may now schedule a price increase on an existing recurring payment, so that it will take place at the next renewal interval rather than immediately.
