@@ -5,7 +5,7 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**name** | **object** |  | [optional] 
+**name** | **str** |  | [optional] 
 **refundable** | **bool** |  | [optional] 
 
 ## Example

@@ -5,9 +5,9 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**name** | **str** | The name of the sale (displayed to the customer) | [optional] 
-**discount_type** | **str** | The type of discount, either &#x60;percentage&#x60; for deducting a percentage of each item, or &#x60;amount&#x60; to deduct a fixed amount from each item. | [optional] 
-**amount** | **float** | The amount or percentage to deduct | [optional] 
+**name** | **str** | The name of the sale (displayed to the customer) | 
+**discount_type** | **str** | The type of discount, either &#x60;percentage&#x60; for deducting a percentage of each item, or &#x60;amount&#x60; to deduct a fixed amount from each item. | 
+**amount** | **float** | The amount or percentage to deduct. For &#x60;percentage&#x60;, use a value up to 100. | 
 
 ## Example
 

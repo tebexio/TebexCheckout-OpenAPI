@@ -8,7 +8,7 @@ Name | Type | Description | Notes
 **name** | **string** |  | [optional]
 **quantity** | **int** |  | [optional]
 **base_price** | [**\TebexCheckout\Model\PaymentSubjectPrice**](PaymentSubjectPrice.md) |  | [optional]
-**paid_price** | [**\TebexCheckout\Model\PaymentFeesTax**](PaymentFeesTax.md) |  | [optional]
+**paid_price** | [**\TebexCheckout\Model\PaymentSubjectProductsInnerPaidPrice**](PaymentSubjectProductsInnerPaidPrice.md) |  | [optional]
 **variables** | **object[]** |  | [optional]
 **expires_at** | **\DateTime** |  | [optional]
 **custom** | **object** |  | [optional]

@@ -5,13 +5,22 @@ info:
     The Checkout APIs are designed to allow our creators to use the Tebex Checkout flow and payment acceptance capabilities without the need to set up a Tebex-powered webstore. Using these APIs allows you to create baskets with custom products (as opposed to pre-created products on our webstore platform), and send customers directly to the checkout flow to proceed with payment options.
     
     You must receive prior authorisation before the Checkout API is enabled on your account. Please contact customer support or your account manager to discover if you qualify to use the Checkout API before beginning integration.
+
+    ### Authentication
+    Use HTTP Basic authentication with your project ID as the username and your Checkout API key as the password. Send `Accept: application/json` with every request. Without it, errors that return a `PlainErrorResponse` are returned as HTML pages or redirects instead of JSON.
+
+    ### Errors
+    Most errors are returned as an `ErrorResponse` (`application/problem+json`). Some validation, lock and not-found errors are returned as a plain JSON object with a `message` or `error` string instead (`PlainErrorResponse`).
+
+    ### Usernames
+    Projects that identify their customers (for example game server stores) must provide a `username` for each basket: the customer's user ID on that platform. Standalone projects can leave it out.
   termsOfService: https://tebex.io/terms-creator-agreement
   contact:
     email: tebex-integrations@overwolf.com
   license:
     name: MIT
     url: https://opensource.org/license/mit
-  version: 1.2.0
+  version: 1.3.0
 servers:
   - url: https://checkout.tebex.io/api
 tags:
@@ -49,17 +58,19 @@ paths:
           description: |- 
             Successful response returns the basket.
             
-            The `links.payment` property is only returned if the basket has been paid for, and a payment exist with the **complete**/**refund**/**chargeback** status.
+            The `links.payment` property is only returned when the basket has a payment with a final status such as **Complete**, **Refund** or **Chargeback**. A payment that is still pending or processing, or whose refund is still pending (`Refund Pending`), does not count.
 
-            The `links.checkout` property is only returned if the basket has not been paid, and is the URL to send the customer to in order to complete payment.
+            The `links.checkout` property is returned otherwise, and is the URL to send the customer to in order to complete payment.
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Basket'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
         '404':
-          description: Basket not found.               
+          $ref: '#/components/responses/NotFound'
     put:
-      tags: 
+      tags:
       - Baskets
       summary: Update a basket's details, including expiry date.
       parameters:
@@ -70,7 +81,10 @@ paths:
             example: 1a-55fff4107740a1f40d844ff89607557f45bfafb3
           required: true
           description: The basket identifier.
-      description: This will update the customer's details on the basket. If the customer is already logged in and a new email is provided, they will be logged out.
+      description: |-
+        This will update the customer's details on the basket. Only the fields you send are changed. If the customer is already logged in and a new email is provided, they will be logged out.
+
+        The basket must belong to the authenticated project.
       operationId: updateBasket
       requestBody:
         description: The parameters of the basket you wish to update.
@@ -79,41 +93,97 @@ paths:
             schema:
               type: object
               properties:
-                country:
-                  type: string
-                  nullable: true
-                name:
-                  type: string
-                  nullable: true
-                state_id:
-                  type: string
-                  nullable: true
                 first_name:
                   type: string
                   nullable: true
                 last_name:
                   type: string
                   nullable: true
+                name:
+                  type: string
+                  nullable: true
+                  description: The customer's full name, returned as `address.name`. When neither `first_name` nor `last_name` is sent, they are filled from it.
+                email:
+                  type: string
+                  nullable: true
+                  description: The email address of the customer. Changing it logs out a customer who is logged in to checkout.
+                  example: example@tebex.io
+                country:
+                  type: string
+                  nullable: true
+                  description: An ISO 3166-1 alpha-2 country code. It is not validated.
+                  example: US
+                state_id:
+                  type: integer
+                  nullable: true
+                  description: The Tebex ID of the customer's state or region.
                 postal_code:
                   type: string
                   nullable: true
                 creator_code:
                   type: string
                   nullable: true
+                  description: A creator code that exists and is enabled on your project. Any other code returns `400`.
                 complete_auto_redirect:
                   type: boolean
                   nullable: true
+                  description: Automatically redirect to `complete_url` after payment.
+                return_url:
+                  type: string
+                  nullable: true
+                  description: The URL a customer can return to without completing checkout. On standalone projects it is used when `cancel_url` is not set. Must be a valid URL.
+                complete_url:
+                  type: string
+                  nullable: true
+                  description: The URL the customer can return to after completing payment. Must be a valid URL.
+                cancel_url:
+                  type: string
+                  nullable: true
+                  description: The URL the customer is sent to when they leave checkout without paying. Must be a valid URL. Returned on the basket as `cancel_url`.
+                username:
+                  type: string
+                  nullable: true
+                  maxLength: 42
+                  description: The customer's user ID on your platform (for example their game account ID). Required before checkout on projects that identify customers; optional on standalone projects. It is used as the delivery target for each package that has no `targetUsername`, and for per-user purchase limits and coupon restrictions.
+                  example: "76561198012345678"
+                ip:
+                  type: string
+                  nullable: true
+                  description: The IP address of the customer who will pay for this basket, not the IP of your server. See `ip` on `POST /baskets`.
+                  example: 203.0.113.10
+                custom:
+                  type: object
+                  nullable: true
+                  description: Custom data to store on the basket. It replaces any custom data already stored, and is returned in the post-completion webhook.
+                  example:
+                    foo: bar
                 expires_at:
                   type: string
                   format: date-time
-                  description: An ISO8601 formatted date. After this date the basket cannot be used to checkout.
+                  description: An ISO8601 formatted date in the future. After this date the basket cannot be used to checkout. **Standalone projects only**; it is ignored on other projects.
                   example: 2025-01-27T18:09:51Z
                   nullable: true
       responses:
         '200':
-          description: Basket updated successfully
+          description: Basket updated successfully. The updated basket is returned.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Basket'
+        '400':
+          description: A field failed validation (for example an unknown `creator_code`, an invalid URL or email), or the basket is being changed by another request. Try again.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlainErrorResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
         '404':
-          description: Basket not found.
+          description: Basket not found, or it belongs to another project.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlainErrorResponse'
   /baskets/{ident}/packages:
     post:
       parameters:
@@ -135,17 +205,24 @@ paths:
 
         For a subscription, set `package.type` to `subscription` and provide `package.expiry_period` and `package.expiry_length`. When the basket is paid, each subscription package creates its own recurring payment (`tbx-r-` reference). One-time packages in the same basket are charged once. By default, a basket containing a subscription can only be paid with payment methods that support recurring billing.
 
+        On projects that identify customers, each package needs a username: send `targetUsername`, or set `username` on the basket first. Otherwise the request returns `400` "Username not provided". The basket's `username` is still required before the customer can pay.
+
         **This endpoint requires prior approval. Please contact your account manager.**
       requestBody:
         content:
           application/json:
             schema:
+              required:
+                - package
               properties:
                 package:
                   $ref: '#/components/schemas/Package'
                 qty:
                   type: integer
-                  description: The quantity of `package` in this basket. This is not the total quantity of overall items in the basket.
+                  minimum: 1
+                  maximum: 50
+                  default: 1
+                  description: The quantity of `package` in this basket. This is not the total quantity of overall items in the basket. Quantities above 1 are only allowed on standalone projects.
                   example: 2
                 type:
                   type: string
@@ -153,6 +230,16 @@ paths:
                   default: single
                   example: single
                   description: The type of payment, either `single` for one-time payments or `subscription`. Only used when `package.type` is not set; `package.type` takes precedence. Defaults to `single`.
+                targetUsername:
+                  type: string
+                  nullable: true
+                  maxLength: 42
+                  description: The user ID of the customer who receives this package. Defaults to the basket's `username`. A value different from the basket's `username` makes this package a gift, and it is returned on the row as `gift_username_id`.
+                  example: "76561198012345678"
+                custom:
+                  type: object
+                  nullable: true
+                  description: Custom data for this package. When sent, it replaces `package.custom`.
                 revenue_share:
                   type: array
                   description: An array of payment destination objects describing how the purchase should be split between multiple wallets. **Only available with pre-agreement from Tebex.**
@@ -166,9 +253,28 @@ paths:
               schema:
                 $ref: "#/components/schemas/Basket"
         '400':
-          description: Improperly formatted package. See ErrorResponse.
+          description: |-
+            The package could not be added. The `ErrorResponse` `title` is one of:
+            - `Invalid product provided`: the package failed validation (for example a missing `name`, or a `price` or `expiry_length` out of range).
+            - `The product isn't purchasable`: for example no username was provided, the quantity is not allowed, or the `trial_days` request is invalid.
+            - `One of the options provided is invalid`
+            - `The revenue share is invalid`
+            - `Duplicate package`: the basket already holds this `package.id`.
+
+            A `PlainErrorResponse` is returned when the basket is being changed by another request. Try again.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlainErrorResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/ForbiddenNotEnabled'
         '404':
-          description: Basket not found.
+          $ref: '#/components/responses/NotFound'
   /baskets/{ident}/packages/{rows.id}:
     delete:
       parameters:
@@ -192,12 +298,14 @@ paths:
       summary: 
         Remove a row from the basket
       description:
-        This will remove the given `{rows.id}` from the basket `{ident}`. The basket must be re-fetched after running to receive updated totals.
+        This will remove the given `{rows.id}` from the basket `{ident}`. Rows for packages that require the removed package are removed too. The basket must be re-fetched after running to receive updated totals.
       responses:
         '204':
-          description: Successfully deleted a row from the basket.
+          description: Successfully deleted a row from the basket. The response has no body.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
         '404':
-          description: Row or basket not found.
+          $ref: '#/components/responses/NotFound'
   /baskets/{ident}/sales:
     post:
       parameters:
@@ -213,7 +321,10 @@ paths:
       operationId: addSaleToBasket
       summary:
         Add a sale to the basket
-      description: Adds a `Sale` to the basket with `{ident}`. **Sales cannot be applied to baskets with `revenue_share` set.**
+      description: |-
+        Adds a `Sale` to the basket with `{ident}`. **Sales cannot be applied to baskets with `revenue_share` set.**
+
+        A basket has at most one sale added through the API: adding a sale replaces the one already added. Sales configured on your project still apply as well. The sale applies to every row in the basket. An `amount` discount is taken from each item and never takes an item below zero.
       requestBody:
         description: Provide a `Sale` as an object to apply it to the basket.
         content:
@@ -228,9 +339,21 @@ paths:
               schema:
                 $ref: '#/components/schemas/Basket'
         '400':
-          description: Bad request. Improperly formatted Sale or this basket cannot accept sales. See ErrorResponse.
+          description: The `Sale` failed validation, or the basket has `revenue_share` set and cannot accept sales. `field_details` names the field.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: The credentials are invalid, or the basket belongs to another project.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlainErrorResponse'
+        '403':
+          $ref: '#/components/responses/ForbiddenNoCredentials'
         '404':
-          description: Basket not found.
+          $ref: '#/components/responses/NotFound'
   /checkout:
     post:
       tags:
@@ -257,10 +380,21 @@ paths:
                   properties:
                     first_name:
                       type: string
+                      description: The first name of the customer
                     last_name:
                       type: string
+                      description: The last name of the customer
+                    name:
+                      type: string
+                      description: The customer's full name, returned as `address.name`. When neither `first_name` nor `last_name` is sent, they are filled from it.
                     email:
                       type: string
+                      description: The email address of the customer
+                    username:
+                      type: string
+                      maxLength: 42
+                      description: The customer's user ID on your platform (for example their game account ID). Required before checkout on projects that identify customers, even when every item has a `targetUsername`; optional on standalone projects. It is the delivery target for each item that has no `targetUsername`, and is used for per-user purchase limits and coupon restrictions.
+                      example: "76561198012345678"
                     ip:
                       type: string
                       description: |-
@@ -268,12 +402,40 @@ paths:
 
                         **Required when you call this endpoint from a backend server.** Optional otherwise: if it is left out or is not a valid IP address, Tebex fills it in from the address it sees when the customer opens checkout. Tebex uses it for fraud and risk screening and passes it to payment providers. It is also stored on the payment and on any recurring payments created from the basket. A valid IP you send is never replaced. If you send your server's IP, every customer appears to come from that one address, and legitimate payments may be challenged or blocked.
                       example: 203.0.113.10
+                    country:
+                      type: string
+                      description: An ISO 3166-1 alpha-2 country code. It is not validated. Defaults to `XX` (unknown) when not sent.
+                      example: US
+                    state_id:
+                      type: integer
+                      nullable: true
+                      description: The Tebex ID of the customer's state or region.
+                    postal_code:
+                      type: string
+                      nullable: true
+                    creator_code:
+                      type: string
+                      description: A creator code that exists and is enabled on your project. Any other code returns `400`.
+                    complete_auto_redirect:
+                      type: boolean
+                      description: Automatically redirect to `complete_url` after payment.
                     return_url:
                       type: string
+                      description: The URL a customer can return to without completing checkout. On standalone projects it is used when `cancel_url` is not set. Must be a valid URL.
                     complete_url:
                       type: string
+                      description: The URL the customer can return to after completing payment. Must be a valid URL.
+                    cancel_url:
+                      type: string
+                      description: The URL the customer is sent to when they leave checkout without paying. Must be a valid URL.
+                    expires_at:
+                      type: string
+                      format: date-time
+                      description: An ISO8601 formatted date in the future. After this date the basket cannot be used to checkout. **Standalone projects only**; it is ignored on other projects.
+                      example: 2025-01-27T18:09:51Z
                     custom:
                       type: object
+                      description: Any custom data to be passed through the request. This will be returned in a post-completion webhook.
                   example:
                     first_name: Neil
                     last_name: McNeil
@@ -320,6 +482,26 @@ paths:
                         expiry_period: month
                         expiry_length: 1
                       qty: 1
+              usernameAndGift:
+                summary: Basket for a project that identifies customers, with one package gifted to another user
+                description: The basket `username` is the buyer and receives the first package. The second item has a `targetUsername`, so it is delivered to that user as a gift.
+                value:
+                  basket:
+                    email: example@tebex.io
+                    username: "76561198012345678"
+                    ip: 203.0.113.10
+                    return_url: https://tebex.io
+                    complete_url: https://tebex.io
+                  items:
+                    - package:
+                        name: VIP Rank
+                        price: 9.99
+                      qty: 1
+                    - package:
+                        name: VIP Rank (gift)
+                        price: 9.99
+                      qty: 1
+                      targetUsername: "76561198087654321"
       responses:
         '200':
           description: Successfully created basket. The basket will be returned with `links` containing the URLs you should direct the customer to in order to complete payment.
@@ -328,14 +510,37 @@ paths:
               schema:
                 $ref: '#/components/schemas/Basket'
         '400':
-          description: Bad Request. See ErrorResponse.             
+          description: |-
+            The basket was not created. An `ErrorResponse` is returned with one of these `title` values:
+            - `Invalid request`: `basket` or `items` is missing or invalid, an item's `package.price` is missing or not a JSON number, or the `sale` is invalid.
+            - `Invalid product provided`: an item's package failed validation (for example a missing `name`, or a `price` or `expiry_length` out of range).
+            - `The product isn't purchasable`: for example no username was provided, the quantity is not allowed, or the `trial_days` request is invalid.
+            - `One of the options provided is invalid`
+            - `The revenue share is invalid`
+            - `Duplicate package`: two items use the same `package.id`.
+
+            A `PlainErrorResponse` is returned when a `basket` field fails validation (for example an unknown `creator_code` or an invalid URL or email).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlainErrorResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
   /payments/{txnId}?type=txn_id:
     get:
       tags:
       - Payments
       operationId: getPaymentById
       summary: Fetch a payment by its transaction ID
-      description: This will fetch the given payment associated with this transaction id. Single payment transaction IDs begin with `tbx-`
+      description: |-
+        This will fetch the given payment associated with this transaction id. Single payment transaction IDs begin with `tbx-`.
+
+        Keep `?type=txn_id` in the URL: without it, the ID is looked up as an internal numeric ID and a `tbx-` transaction ID returns `404`. Payments that belong to another project also return `404`.
       parameters:
         - in: path
           name: txnId
@@ -351,15 +556,62 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Payment'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/ForbiddenNoCredentials'
         '404':
-          description: Transaction not found.
+          $ref: '#/components/responses/NotFoundOrOtherProject'
+  /payments/{txnId}/invoice?type=txn_id:
+    get:
+      tags:
+      - Payments
+      operationId: getPaymentInvoice
+      summary: Download the invoice for a payment
+      description: |-
+        Returns the invoice for the payment as a PDF file. Invoices are only available for payments where the customer entered their company and tax details at checkout (Checkout for Business); other payments return `404`.
+      parameters:
+        - in: path
+          name: txnId
+          schema:
+            type: string
+            example: tbx-55fff4107740a1f40d844ff89607557f45bfafb3
+          required: true
+          description: The transaction ID of the payment.
+      responses:
+        '200':
+          description: The invoice PDF, sent as an attachment named `{txnId}.pdf`.
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+        '400':
+          description: The payment belongs to another project.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlainErrorResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/ForbiddenNoCredentials'
+        '404':
+          description: Payment not found, or the payment has no company and tax details to invoice.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlainErrorResponse'
   /payments/{txnId}/refund?type=txn_id:
     post:
       tags:
       - Payments
       operationId: refundPaymentById
       summary: Refund a payment by its transaction ID
-      description: This will refund the given payment associated with this transaction id.
+      description: |-
+        This will refund the full amount of the given payment associated with this transaction id. Partial refunds are not supported. No request body is needed.
+
+        Many payment methods refund asynchronously, so the returned payment usually has the status `Refund Pending` (id 21) rather than `Refund`.
       parameters:
         - in: path
           name: txnId
@@ -370,15 +622,35 @@ paths:
           description: The payment reference to refund.
       responses:
         '200':
-          description: Payment refunded successfully. The payment details are returned.
+          description: The refund was started. The payment details are returned.
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Payment'
-        '422':
-          description: The payment cannot be refunded. Payments can only be refunded when a payment's `status` is Completed.
+        '400':
+          description: The refund could not be started with the payment provider. Contact Tebex support.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/ForbiddenNoCredentials'
         '404':
-          description: Payment not found.
+          $ref: '#/components/responses/NotFoundOrOtherProject'
+        '422':
+          description: |-
+            The payment cannot be refunded.
+            - If the payment's `status` is not `Complete`, a `PlainErrorResponse` is returned with an `error` message.
+            - Otherwise an `ErrorResponse` titled `The refund could not be processed` is returned, and its `detail` gives the reason. For example: the payment is older than 6 months, it was already partially refunded, it was made before the most recent project transfer, its payment method cannot be refunded, or your Tebex wallet is missing, restricted, or does not have enough withdrawable funds.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlainErrorResponse'
   /recurring-payments/{reference}:
     get:
       tags:
@@ -400,15 +672,19 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/RecurringPayment'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/ForbiddenNoCredentials'
         '404':
-          description: Recurring payment not found.
+          $ref: '#/components/responses/NotFoundOrOtherProject'
     put:
-      tags: 
+      tags:
       - Recurring Payments
       operationId: updateSubscription
       summary: Update a subscription with a new product / amount to pay - replacing the existing product
-      description: |- 
-        If the new subscription amount is higher than the existing amount, a pro-rata charge will be made to cover the cost of the new price up until the next billing date. 
+      description: |-
+        If the new subscription amount is higher than the existing amount, a pro-rata charge will be made to cover the cost of the new price up until the next billing date.
 
         ### Scheduling an upgrade
         Provide `"immediate": false` to schedule the price change for the next renewal interval instead of applying it now. No charge is made at the time of the request:
@@ -416,11 +692,16 @@ paths:
         - At the next renewal the customer is charged the new price, the status returns to `Active`, and `amount` shows the new price.
 
         Things to be aware of:
+        - `"immediate": false` only schedules price increases. Scheduling a price decrease is not supported; apply it with `"immediate": true` instead.
         - To change a pending upgrade, send another request with `"immediate": false` and the updated information.
         - Pausing a recurring payment does not cancel a pending upgrade.
-        - To cancel a pending upgrade, send an `"immediate": true` update containing the currently active (pre-upgrade) subscription information. This restores the `Active` status and no additional charge is made.
-        - A recurring payment that is cancelled, expired, or otherwise not active cannot be updated and returns `400`.
-        
+        - To cancel a pending upgrade, send an `"immediate": true` update containing the currently active (pre-upgrade) subscription information, without `package.id`. This restores the `Active` status and no additional charge is made.
+        - `"immediate": false` returns `400` for a recurring payment that is cancelled, expired or paused, or that has a pending billing frequency change.
+        - A subscription that is still in its free trial, or that has an overdue payment, cannot be changed and returns `400`.
+
+        ### Changing the billing frequency
+        Sending a `package.expiry_period` and `package.expiry_length` that differ from the current `interval` changes the billing frequency. The new price and frequency apply from the next renewal, and no charge is made now; `immediate` is ignored. Frequency changes return `400` while the recurring payment is cancelled, expired, overdue, paused, in a free trial, or has a pending upgrade or downgrade. While a frequency change is pending, an `"immediate": true` change makes no pro-rata charge.
+
         **This endpoint requires prior approval - please contact your account manager.**
       parameters:
         - in: path
@@ -435,31 +716,40 @@ paths:
           application/json:
             schema:
               type: object
+              required:
+                - items
               properties:
                 immediate:
                   type: boolean
                   default: true
                   example: false
-                  description: When `true` (default), the change is applied immediately and any pro-rata charge is made now. When `false`, the change is scheduled for the next renewal interval and the recurring payment's status becomes `Pending Upgrade` until then.
+                  description: When `true` (default), the change is applied immediately and any pro-rata charge is made now. When `false`, a price increase is scheduled for the next renewal interval and the recurring payment's status becomes `Pending Upgrade` until then. Must be a JSON boolean. Ignored for billing frequency changes.
                 items:
                   type: array
-                  description: An array containing the items to be added to the recurring payment. **Only 1 item is supported at this time.**
+                  minItems: 1
+                  maxItems: 1
+                  description: An array containing the new item for the recurring payment. **Exactly 1 item must be provided.**
                   items:
                     type: object
+                    required:
+                      - type
+                      - package
                     properties:
-                      type: 
+                      type:
                         type: string
-                        enum: [single, subscription]
+                        enum: [subscription]
                         example: subscription
-                        description: The type of payment, either `single` for one-time payments or `subscription`.
+                        description: Must be `subscription`. Any other value returns `400`.
                       qty:
                         type: number
                         example: 1
+                        description: Ignored. The quantity is always 1.
                       revenue_share:
                         type: array
                         nullable: true
+                        description: An array of payment destination objects describing how renewals should be split between multiple wallets. **Only available with pre-agreement from Tebex.**
                         items:
-                          type: object
+                          $ref: '#/components/schemas/RevenueShare'
                         example: []
                       package:
                         $ref: '#/components/schemas/Package'
@@ -471,14 +761,35 @@ paths:
               schema:
                 $ref: '#/components/schemas/RecurringPayment'
         '400':
-          description: Bad Request. Also returned when the recurring payment is cancelled, expired, or otherwise cannot be updated.
+          description: |-
+            The subscription was not changed. Common `detail` values include:
+            - the subscription is still in its free trial, or has an overdue payment;
+            - `This subscription is already on this package.`;
+            - the package failed validation (`Invalid product provided`), or `package.regional_currency_code` is not a known currency;
+            - the status does not allow scheduling a package change (`immediate: false`) or a frequency change;
+            - `A package id is required to schedule a downgrade`: `immediate: false` was sent with a price that is not higher than the current one;
+            - the new price could not be charged to the customer's payment method;
+            - another change to this subscription is in progress. Try again later.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
         '404':
-          description: Recurring payment not found.
+          $ref: '#/components/responses/NotFoundOrOtherProject'
     delete:
       tags:
       - Recurring Payments
       summary: Cancel a recurring payment
-      description: This cancels the recurring payment for the reference provided. Recurring payment references start with `tbx-r-`
+      description: |-
+        This requests cancellation of the recurring payment for the reference provided. Recurring payment references start with `tbx-r-`.
+
+        The cancellation takes effect at the next renewal: `cancellation_requested_at` is set now, and the recurring payment keeps its current status (and the customer keeps access) until then. `cancelled_at` is set when it is actually cancelled.
+
+        A recurring payment that is not active (for example `Paused`, `Pending`, `Expired` or `Cancelled`) is returned unchanged with `200`.
       operationId: cancelRecurringPayment
       parameters:
         - in: path
@@ -490,13 +801,17 @@ paths:
           description: The recurring payment reference to cancel.
       responses:
         '200':
-          description: Recurring payment cancelled successfully.
+          description: Cancellation requested. The `RecurringPayment` is returned.
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/RecurringPayment'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/ForbiddenNoCredentials'
         '404':
-          description: Recurring payment not found.
+          $ref: '#/components/responses/NotFoundOrOtherProject'
   /recurring-payments/{reference}/status:
     put:
       tags:
@@ -521,11 +836,12 @@ paths:
                 status:
                   type: string
                   enum: [Paused,Active]
-                  description: Your desired state of the recurring payment. Provide `Paused` with `paused_until` to pause a recurring payment. Otherwise, provide `Active` to resume a recurring payment.
+                  description: Your desired state of the recurring payment. Provide `Paused` to pause a recurring payment, or `Active` to resume it. Case-sensitive.
                   example: Paused
                 paused_until:
                   type: string
-                  description: "To pause a payment, provide a ISO8601 formatted date on which the payment should be reactivated."
+                  nullable: true
+                  description: "Optional when pausing: an ISO8601 formatted date after today on which the payment should be reactivated. Leave it out to pause until you set the status back to `Active`."
                   example: 2025-01-27T16:43:53.000000Z
       responses:
         '200':
@@ -534,10 +850,24 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/RecurringPayment'
-        '422':
-          description: Unprocessible Entity. An invalid status was provided or the recurring payment cannot be processed. See ErrorResponse.
+        '400':
+          description: The recurring payment is already in the requested state (already active or already paused), or another change to it is in progress.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/ForbiddenNoCredentials'
         '404':
-          description: Recurring payment not found.
+          $ref: '#/components/responses/NotFoundOrOtherProject'
+        '422':
+          description: The request failed validation, for example `status` is not `Paused` or `Active`, or `paused_until` is not a date after today. `errors` lists the invalid fields.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlainErrorResponse'
   /baskets:
     post:
       tags:
@@ -554,7 +884,7 @@ paths:
               properties:
                 return_url:
                   type: string
-                  description: The URL a customer can return to without completing checkout
+                  description: The URL a customer can return to without completing checkout. On standalone projects it is used when `cancel_url` is not set. Must be a valid URL.
                   example: "https://example.tebex.io/"
                 complete_url:
                   type: string
@@ -578,22 +908,43 @@ paths:
                   type: string
                   description: The email address of the customer
                   example: example@tebex.io
-                # expires_at:
-                #   type: string
-                #   description: An ISO8601 formatted date. After this date the basket cannot be used to checkout.
-                #   example: 2025-01-27T18:09:51Z
+                name:
+                  type: string
+                  description: The customer's full name, returned as `address.name`. When neither `first_name` nor `last_name` is sent, they are filled from it.
+                username:
+                  type: string
+                  maxLength: 42
+                  description: The customer's user ID on your platform (for example their game account ID). Required before checkout on projects that identify customers; optional on standalone projects. It is the delivery target for each package added without a `targetUsername`, and is used for per-user purchase limits and coupon restrictions.
+                  example: "76561198012345678"
+                cancel_url:
+                  type: string
+                  description: The URL the customer is sent to when they leave checkout without paying. Must be a valid URL. Returned on the basket as `cancel_url`.
+                  example: "https://example.tebex.io/cancel"
+                expires_at:
+                  type: string
+                  format: date-time
+                  description: An ISO8601 formatted date in the future. After this date the basket cannot be used to checkout. **Standalone projects only**; it is ignored on other projects.
+                  example: 2025-01-27T18:09:51Z
                 complete_auto_redirect:
                   type: boolean
                   description: Automatically redirect to the complete_url provided
                   example: true
                 country:
                   type: string
-                  description: An ISO 3166-1 alpha-2 character code representing the customer's country.
+                  description: An ISO 3166-1 alpha-2 character code representing the customer's country. It is not validated. Defaults to `XX` (unknown) when not sent.
                   example: US
+                state_id:
+                  type: integer
+                  nullable: true
+                  description: The Tebex ID of the customer's state or region.
+                postal_code:
+                  type: string
+                  nullable: true
+                  description: The customer's postal code.
                 creator_code:
                   type: string
-                  description: The creator code is used to share a percentage of the payment with another party. See more about creator codes at https://docs.tebex.io/creators/tebex-control-panel/engagement/creator-codes
-                  example: 
+                  description: The creator code is used to share a percentage of the payment with another party. It must exist and be enabled on your project, or the request returns `400`. See more about creator codes at https://docs.tebex.io/creators/tebex-control-panel/engagement/creator-codes
+                  example:
                 ip:
                   type: string
                   description: |-
@@ -608,62 +959,206 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Basket"
+        '400':
+          description: A field failed validation (for example an unknown `creator_code`, an invalid URL or email, or an `expires_at` in the past), or the request was sent without credentials (`Account not found`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlainErrorResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/ForbiddenNotEnabled'
 
 components:
+  responses:
+    Unauthorized:
+      description: "The credentials are invalid. Send `Accept: application/json` to receive this as JSON."
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/PlainErrorResponse'
+          example:
+            message: Unauthenticated.
+    Forbidden:
+      description: |-
+        No credentials were sent (`PlainErrorResponse`), or the Checkout API is not enabled on your project (`ErrorResponse` titled `Invalid Permissions`).
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+        application/json:
+          schema:
+            $ref: '#/components/schemas/PlainErrorResponse'
+    ForbiddenNoCredentials:
+      description: No credentials were sent.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/PlainErrorResponse'
+          example:
+            message: This action is unauthorized.
+    ForbiddenNotEnabled:
+      description: The Checkout API is not enabled on your project.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    NotFound:
+      description: Not found.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/PlainErrorResponse'
+    NotFoundOrOtherProject:
+      description: Not found, or it belongs to another project.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/PlainErrorResponse'
   schemas:
     ErrorResponse:
       type: object
+      description: An RFC 9457 problem details object, returned with the `application/problem+json` content type.
       properties:
-        type: 
-          description: A URI reference [RFC3986] that identifies the
-            problem type.  This specification encourages that, when
-            dereferenced, it provide human-readable documentation for the
-            problem type (e.g., using HTML [W3C.REC-html5-20141028]).  When
-            this member is not present, its value is assumed to be
-            "about:blank".
-        title: 
+        type:
           type: string
-          description: A short, human-readable summary of the problem type.  It SHOULD NOT change from occurrence to occurrence of the problem, except for purposes of localization
-          example: Bad Request
+          description: A URI reference that identifies the problem type. Currently always `about:blank`.
+          example: about:blank
+        title:
+          type: string
+          description: A short, human-readable summary of the problem type.
+          example: Invalid product provided
         status:
           type: integer
           description: The HTTP status code generated by the origin server for the occurrence of the problem.
           example: 400
         detail:
           type: string
-          description: A human-readable explanation specific to this occurrence of the problem.
-          example: Parameter 'first_name' is required.
-        instance:
+          description: A human-readable explanation specific to this occurrence of the problem. For validation errors it is `The given data was invalid.` and the fields are listed in `field_details`.
+          example: The given data was invalid.
+        error_code:
           type: string
-          description: A URI reference that identifies the specific occurrence of the problem. It may or may not yield further information if dereferenced
-          example: /path/to/ref
+          description: A machine-readable error code, such as `CLIENT_VALIDATION_FAILURE` or `CLIENT_UNAUTHORIZED`. Can be empty.
+          example: CLIENT_VALIDATION_FAILURE
+        field_details:
+          description: The fields that caused the error, keyed by field name, usually with a list of messages for each. An empty array when the error is not about specific fields.
+          example:
+            name:
+              - The name field is required.
+        meta:
+          description: Additional information about the error. Usually an empty array.
+          example: []
+    PlainErrorResponse:
+      type: object
+      description: A plain JSON error. Depending on the endpoint it has a `message` or an `error` string; the `message` can be empty, for example on `404`. Validation errors (`422`) also list the invalid fields in `errors`.
+      properties:
+        message:
+          type: string
+          example: Unauthenticated.
+        error:
+          type: string
+          example: You can only refund payments that have a status of completed.
+        errors:
+          type: object
+          description: The invalid fields, each with a list of messages.
+          additionalProperties:
+            type: array
+            items:
+              type: string
     CheckoutItem:
       type: object
       description: An item added to a basket as part of the `/checkout` request. Each item holds exactly one `package`. To add several packages, for example a one-time package and a subscription package, add one item per package.
+      required:
+        - package
       properties:
         package:
           $ref: '#/components/schemas/Package'
-          example:
-            price: 1.27
-            name: 1000 Gold
         qty:
           type: integer
-          description: The quantity of `package` to add to the basket. This must be provided alongside `package`, not inside it - a `qty` nested within the package object is silently ignored and the item is added with a quantity of 1.
+          minimum: 1
+          maximum: 50
+          default: 1
+          description: The quantity of `package` to add to the basket. This must be provided alongside `package`, not inside it - a `qty` nested within the package object is silently ignored and the item is added with a quantity of 1. Quantities above 1 are only allowed on standalone projects.
           example: 2
+        type:
+          type: string
+          enum: [single, subscription]
+          default: single
+          example: single
+          description: The type of payment for this item, either `single` for one-time payments or `subscription`. Only used when `package.type` is not set; `package.type` takes precedence. Defaults to `single`.
+        targetUsername:
+          type: string
+          nullable: true
+          maxLength: 42
+          description: The user ID of the customer who receives this item. Defaults to the basket's `username`. A value different from the basket's `username` makes this item a gift, and it is returned on the row as `gift_username_id`.
+          example: "76561198087654321"
+        revenue_share:
+          type: array
+          description: An array of payment destination objects describing how the purchase of this item should be split between multiple wallets. **Only available with pre-agreement from Tebex.** A basket with `revenue_share` cannot have a `sale`.
+          items:
+            $ref: '#/components/schemas/RevenueShare'
     GiftCard:
       type: object
     Discount:
       type: object
     Coupon:
       type: object
+    BasketGiftCard:
+      type: object
+      description: A gift card applied to the basket.
+      properties:
+        id:
+          type: integer
+        basket:
+          type: integer
+          description: Numeric basket ID
+        giftcard_id:
+          type: integer
+        giftcard:
+          type: integer
+          format: int64
+          description: The gift card number.
+        deduction:
+          type: number
+          format: float
+          description: The amount deducted from the basket by this gift card.
+        last_consideration:
+          type: object
+          nullable: true
+    BasketCoupon:
+      type: object
+      description: A coupon applied to the basket.
+      properties:
+        id:
+          type: integer
+        basket:
+          type: integer
+          description: Numeric basket ID
+        coupon:
+          type: integer
+          description: The coupon ID.
+        meta:
+          type: object
+          nullable: true
+          properties:
+            savings:
+              type: number
+              format: float
+        related_coupon:
+          type: object
+          description: The coupon's settings, such as its `code`.
+          additionalProperties: true
     Basket:
       type: object
+      description: A basket. Responses can also contain fields used only by the Tebex checkout page; they are not part of the API and can change without notice.
       properties:
         ident:
           type: string
           example: 1a-55fff4107740a1f40d844ff89607557f45bfafb3
         expire:
           type: string
+          description: The date and time (UTC, `YYYY-MM-DD HH:MM:SS`) after which the basket can no longer be used to checkout.
           example: 2022-10-25 15:15:40
         price:
           type: number
@@ -673,36 +1168,42 @@ components:
           $ref: '#/components/schemas/PriceDetails'
         isPaymentMethodUpdate:
           type: boolean
+          description: Whether this basket was created to update a subscription's payment method.
           example: false
         returnUrl:
           type: string
           nullable: true
+          description: Only set on baskets that update a subscription's payment method. The `return_url` you send is not returned here; see `cancel_url`.
           example: null
         complete:
           type: boolean
           example: false
         tax:
           type: number
-          format: int32
+          description: Legacy field, always `0`. Use `priceDetails.tax`.
+          example: 0
         username:
           type: string
+          description: The `username` set on the basket.
           example: null
           nullable: true
         email_immutable:
           type: boolean
           example: false
         discounts:
-          type: array 
+          type: array
+          nullable: true
+          description: Legacy field, always `null`. Applied coupons and creator codes are listed in `priceDetails.discounts`.
           items:
             $ref: '#/components/schemas/Discount'
         coupons:
-          type: array 
+          type: array
           items:
-            $ref: '#/components/schemas/Coupon'
+            $ref: '#/components/schemas/BasketCoupon'
         giftcards:
           type: array
           items:
-            $ref: '#/components/schemas/GiftCard'
+            $ref: '#/components/schemas/BasketGiftCard'
         address:
           $ref: '#/components/schemas/Address'
         rows:
@@ -716,13 +1217,24 @@ components:
           nullable: true
         creator_code:
           type: string
-          description: The creator code is used to share a percentage of the payment with another party. See more about creator codes at https://docs.tebex.io/creators/tebex-control-panel/engagement/creator-codes
+          description: The creator code applied to the basket, or an empty string. The creator code is used to share a percentage of the payment with another party. See more about creator codes at https://docs.tebex.io/creators/tebex-control-panel/engagement/creator-codes
         roundup:
-          type: boolean
-          example: false
+          type: object
           nullable: true
+          description: A charity round-up added to the basket. Currently always `null`.
+          properties:
+            amount:
+              type: number
+              format: float
+            roundUpCharity:
+              type: object
+              properties:
+                name:
+                  type: string
+          example: null
         cancel_url:
           type: string
+          description: Where the customer is sent when they leave checkout without paying. This is the `cancel_url` you sent. On standalone projects it falls back to `return_url` and then to `https://www.tebex.io/`; on other projects it falls back to your store's basket page.
           example: https://tebex.io
         complete_url:
           type: string
@@ -735,49 +1247,186 @@ components:
           type: array
           description: The subscription rows in this basket. A basket may contain more than one subscription, alongside one-time rows.
           items:
-            type: object
+            $ref: "#/components/schemas/BasketRow"
         payment:
-          type: object
-          $ref: "#/components/schemas/Payment"
-        custom: 
-          type: object
+          $ref: "#/components/schemas/BasketPayment"
+        custom:
           nullable: true
-          example: 
+          description: The custom data stored on the basket. This is usually an object; an empty object can be returned as an empty array.
+          example:
             foo: bar
             ref: 1234
         links:
           $ref: "#/components/schemas/BasketLinks"
-    Package:
+        company_details:
+          $ref: "#/components/schemas/CompanyDetails"
+    BasketPayment:
       type: object
+      nullable: true
+      description: |-
+        A summary of the basket's latest payment, or `null` when there is none to report. It has one of two shapes:
+        - When the basket is complete: the payment summary (`txnId`, `date`, `amount`, `status` and so on).
+        - When the latest payment attempt was declined: only `txnId` and `reason`.
+
+        Use `GET /payments/{txnId}?type=txn_id` to fetch the full `Payment`.
+      properties:
+        txnId:
+          type: string
+          nullable: true
+          description: The transaction ID of the payment.
+          example: tbx-26929122a56954-0e15be
+        date:
+          type: string
+          nullable: true
+          description: When the payment was made (UTC, `YYYY-MM-DD HH:MM:SS`).
+          example: 2022-10-19 15:49:15
+        email:
+          type: string
+          nullable: true
+        name:
+          type: string
+          nullable: true
+        currency:
+          type: string
+          nullable: true
+          example: USD
+        country:
+          type: string
+          nullable: true
+          example: US
+        amount:
+          type: number
+          format: float
+          nullable: true
+          description: The amount charged at checkout, in `checkoutCurrency`.
+          example: 5.35
+        checkoutCurrency:
+          type: string
+          nullable: true
+          example: USD
+        completeUrl:
+          type: string
+          nullable: true
+        status:
+          type: string
+          enum: [complete, pending]
+          description: "`complete` when the payment's status is `Complete`, otherwise `pending` (including refunded and charged-back payments)."
+        paymentMethodName:
+          type: string
+          nullable: true
+          description: The identifier of the payment method used.
+        paidByVerifiedCustomer:
+          type: boolean
+        paymentCompleteMessage:
+          type: string
+          nullable: true
+          description: Your project's payment complete message, if one is set.
+        recurringPayments:
+          type: array
+          description: Only present when the basket contains a subscription. One entry per recurring payment created by this payment.
+          items:
+            type: object
+            properties:
+              id:
+                type: integer
+              amount:
+                type: number
+                format: float
+                nullable: true
+              nextPaymentDate:
+                type: string
+                nullable: true
+                description: UTC, `YYYY-MM-DD HH:MM:SS`.
+              reference:
+                type: string
+              itemName:
+                type: string
+        reason:
+          type: string
+          nullable: true
+          description: Only present when the latest payment attempt was declined. The decline reason code.
+    CompanyDetails:
+      type: object
+      description: The company details the customer entered at checkout (Checkout for Business). Only present when the customer entered them.
       properties:
         name:
           type: string
+          nullable: true
+        street:
+          type: string
+          nullable: true
+        town:
+          type: string
+          nullable: true
+        county:
+          type: string
+          nullable: true
+        postcode:
+          type: string
+          nullable: true
+        country:
+          type: string
+        tax_number:
+          type: string
+          nullable: true
+    Package:
+      type: object
+      required:
+        - name
+        - price
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
           description: The name of the item being purchased. This should be user-friendly as it is shown to the customer on checkout and receipts.
           example: 1000 Gold
         price:
           type: number
           format: float
+          minimum: 0
+          maximum: 50000
           example: 1.27
-          description: A float (decimal describing the price of the package in your account currency)
+          description: A float (decimal describing the price of the package in your account currency). Send it as a JSON number, not a string.
         type:
           type: string
           enum: [single, subscription]
           example: subscription
-          description: Either `single` for a one-time payment or `subscription` for a recurring payment. When omitted, the request-level `type` is used (default `single`). A basket can contain both types; add each package as a separate item.
+          description: Either `single` for a one-time payment or `subscription` for a recurring payment. When omitted, the item-level `type` is used (default `single`). A basket can contain both types; add each package as a separate item.
         expiry_period:
           type: string
-          enum: [day, month, year]
-          description: The renewal period of this item. Required together with `expiry_length` when `type` is `subscription`; without a valid value the item is charged once and no recurring payment is created.
+          enum: [day, week, month, year]
+          description: The renewal period of this item. Required together with `expiry_length` when `type` is `subscription`; if they are left out, the item is charged once and no recurring payment is created. On `PUT /recurring-payments/{reference}` any other value returns `400`.
           example: month
         expiry_length:
           type: integer
-          description: An integer representing the number of `expiry_periods` that make up the renewal period. Required when `type` is `subscription`; without it the item is charged once and no recurring payment is created.
+          minimum: 1
+          maximum: 1000
+          description: An integer representing the number of `expiry_periods` that make up the renewal period. Required when `type` is `subscription`; if it is left out, the item is charged once and no recurring payment is created.
           example: 3
         custom:
           type: object
           description: A map of data that is passed back to you via the webhook (for example, a tracking ID)
           example:
             {foo: 'bar'}
+        id:
+          type: integer
+          description: |-
+            The ID of a package in your Tebex project.
+            - On `POST /checkout` and `POST /baskets/{ident}/packages` it is only used together with `trial_days`, and ignored otherwise. A basket can hold each `id` once; adding it again returns `400` "Duplicate package".
+            - On `PUT /recurring-payments/{reference}` it becomes the subscription's package. Sending the subscription's current package `id` returns `400`, so leave it out unless you are moving the subscription to another Tebex package.
+          example: 6123456
+        trial_days:
+          type: integer
+          description: |-
+            Starts the subscription with the free trial configured on the Tebex package `id`. Only used on `POST /checkout` and `POST /baskets/{ident}/packages`.
+
+            Requires `id` (a package in your project) and a `username` on the basket; without them the request returns `400` with the detail "The trial request is invalid." When that package has a trial configured, `trial_days` must also equal its trial length in days.
+          example: 7
+        regional_currency_code:
+          type: string
+          description: Only used by `PUT /recurring-payments/{reference}`. The currency `price` is given in. When it differs from the currency the subscription is billed in, the price is converted to that currency; an unknown currency then returns `400`.
+          example: EUR
     BasketRow:
       type: object
       properties:
@@ -792,11 +1441,12 @@ components:
           type: integer
           nullable: true
           example: null
-          description: Package ID associated with this item
+          description: The Tebex package ID associated with this item. `null` unless the item was added with `trial_days`.
         override:
-          type: integer
+          type: number
+          format: float
           example: 0
-          description: Package ID associated with this item
+          description: An override price for this item. `0` when there is none.
         quantity:
           type: integer
           example: 2
@@ -809,9 +1459,10 @@ components:
           format: float
           example: 1.27
         gift_username_id:
-          type: integer
+          type: string
           nullable: true
           example: null
+          description: The `targetUsername` of a gifted item, or `null` when the item is for the basket's `username`.
         options:
           type: object
           nullable: true
@@ -819,17 +1470,24 @@ components:
         recurring:
           type: boolean
           example: false
+        is_recurring:
+          type: boolean
+          description: The same as `recurring`.
+          example: false
         recurring_period:
           type: string
           nullable: true
-          example: null
+          description: The renewal period of a subscription row in words.
+          example: 1 month
         recurring_next_payment_date:
           type: string
-          format: date-time
           nullable: true
+          description: Only set on baskets that update a subscription's payment method. Formatted as `DD/MM/YYYY`.
           example: null
         meta:
           type: object
+          description: Data stored on the row. Only the documented keys are part of the API; other keys can be present and can change without notice.
+          additionalProperties: true
           properties:
             name:
               type: string
@@ -907,19 +1565,40 @@ components:
               example: []
             downloadLink:
               type: string
-              example: ""
+              nullable: true
+              example: null
             hasSellerProtection:
               type: boolean
               example: true
             itemType:
-              type: string
+              type: object
               nullable: true
               example: null
+              properties:
+                id:
+                  type: integer
+                name:
+                  type: string
+                tax_identifier:
+                  type: string
+                  nullable: true
+                tax_code:
+                  type: string
+                  nullable: true
             revenue_share:
               type: array
               items:
-                type: number
-                format: float
+                type: object
+                properties:
+                  wallet_id:
+                    type: integer
+                  amount:
+                    type: integer
+                    description: The amount in minor units (for example cents).
+                  gateway_fee_percent:
+                    type: number
+                    format: float
+                    nullable: true
               example: []
             image:
               type: string
@@ -930,8 +1609,8 @@ components:
               format: float
               example: 1.27
         custom:
-          type: object
           nullable: true
+          description: The custom data stored on this row.
           example: null
         image_url:
           type: string
@@ -964,30 +1643,39 @@ components:
     RevenueShare:
       type: object
       nullable: true
+      description: A payment destination. The `amount` values of all destinations for an item must not add up to more than the package price, and their `gateway_fee_percent` values must not add up to more than 100.
+      required:
+        - wallet_ref
+        - amount
       properties:
         wallet_ref:
           type: string
           example: "centralised_404244_127"
+          description: A valid Tebex wallet reference.
         amount:
           type: number
           format: float
+          minimum: 0.01
           example: 0.50
           description: A float (decimal) value representing the amount of this payment in your account currency that is credited to the `wallet_ref`
         gateway_fee_percent:
           type: number
           format: float
+          minimum: 0
+          maximum: 100
           example: 50.00
           description: A float (decimal) value representing the percentage of the gateway fee that should be dedicated from this wallet’s revenue share. This optional value can be anywhere between 0 - 100.
     BasketLinks:
       type: object
+      description: Exactly one of `payment` or `checkout` is returned.
       properties:
         payment:
           type: string
-          description: The `links.payment` property is only returned if the basket has been paid for and a payment exists with the `complete`,`refund`, or `chargeback` status.
-          example: https://checkout.tebex.io/api/payments/tbx-12345
+          description: The `links.payment` property is only returned when the basket has a payment with a final status such as `Complete`, `Refund` or `Chargeback` (not `Pending`, payment processing or `Refund Pending`). It is the API URL of that payment.
+          example: https://checkout.tebex.io/api/payments/tbx-12345?type=txn_id
         checkout:
           type: string
-          description: The `links.checkout` property is only returned if the basket has not been paid, and is the URL to send the customer to make payment
+          description: The `links.checkout` property is returned when there is no such payment, and is the URL to send the customer to make payment. It is also returned while a refund is pending.
           example: https://checkout.tebex.io/checkout/1a-55fff4107740a1f40d844ff89607557f45bfafb3
     PriceDetails:
       type: object
@@ -1000,25 +1688,34 @@ components:
           format: float
         discounts:
           type: array
+          description: The coupons and creator code applied to the basket.
           items:
-            type: object #TODO
+            $ref: '#/components/schemas/PriceDetailsDiscount'
         total:
           type: number
           format: float
+        surcharges:
+          type: array
+          description: Currently always empty.
+          items:
+            type: object
         tax:
-          type: number
-          format: float
+          description: The tax calculated for the basket. It is the number `0` until tax has been calculated, for example before the customer's location is known.
+          oneOf:
+            - $ref: '#/components/schemas/TaxDetails'
+            - type: number
         balance:
           type: number
           format: float
         sales:
           type: array
+          description: The discounts applied by sales, one entry for each sale and row it applies to.
           items:
-            $ref: '#/components/schemas/Sale'
+            $ref: '#/components/schemas/PriceDetailsSale'
         giftcards:
           type: array
           items:
-            $ref: '#/components/schemas/GiftCard'
+            $ref: '#/components/schemas/PriceDetailsGiftCard'
         recurring:
           type: object
           nullable: true
@@ -1033,22 +1730,140 @@ components:
               type: string
               example: P1M
           description: Legacy field. It is only populated for baskets that use the removed basket-level `type`, and is otherwise `null`. A basket can contain more than one subscription. Use `rows[].recurring_price` for each subscription row's renewal price.
-        username:
-          type: string
         roundUp:
           type: number
           nullable: true
+        currencyCode:
+          type: string
+          nullable: true
+          description: The basket currency. `null` on baskets created with `POST /checkout`.
+          example: USD
+        currencySymbol:
+          type: string
+          nullable: true
+          description: The basket currency symbol. `null` on baskets created with `POST /checkout`.
+          example: $
       example:
-        fullPrice: 1.40
+        fullPrice: 1.27
         subTotal: 1.27
         discounts: []
         total: 1.40
         surcharges: []
-        tax: 0.13
-        balance: 0
+        tax:
+          name: VAT
+          taxAmount: 0.13
+          taxableAmount: 1.27
+          documentCode: null
+          reportingTax: null
+          taxPerItem:
+            - basket_item_id: 173125385
+              tax: 0.13
+              price: 1.27
+              total: 1.40
+          taxMode: exclusive
+        balance: 1.40
         sales: []
         giftcards: []
+        recurring: null
         roundUp: null
+        currencyCode: USD
+        currencySymbol: $
+    PriceDetailsDiscount:
+      type: object
+      properties:
+        id:
+          type: integer
+        code:
+          type: string
+        discountAmount:
+          type: number
+          format: float
+        type:
+          type: string
+          enum: [coupon, creator_code]
+    PriceDetailsSale:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        package_id:
+          type: integer
+          nullable: true
+        discountAmount:
+          type: number
+          format: float
+        type:
+          type: string
+          enum: [sale, milestone_reward]
+    PriceDetailsGiftCard:
+      type: object
+      properties:
+        cardNumber:
+          type: string
+        deduction:
+          type: number
+          format: float
+        consideration:
+          type: number
+          format: float
+          nullable: true
+        global:
+          type: boolean
+    TaxDetails:
+      type: object
+      properties:
+        name:
+          type: string
+          description: The name of the tax, for example `VAT`.
+        taxAmount:
+          type: number
+          format: float
+        taxableAmount:
+          type: number
+          format: float
+        documentCode:
+          type: string
+          nullable: true
+        reportingTax:
+          type: object
+          nullable: true
+          properties:
+            baseCurrency:
+              type: string
+            reportingCurrency:
+              type: string
+            exchangeRate:
+              type: number
+            exchangeRateSource:
+              type: string
+              nullable: true
+            taxAmount:
+              type: number
+              format: float
+            taxableAmount:
+              type: number
+              format: float
+        taxPerItem:
+          type: array
+          items:
+            type: object
+            properties:
+              basket_item_id:
+                type: integer
+              tax:
+                type: number
+                format: float
+              price:
+                type: number
+                format: float
+              total:
+                type: number
+                format: float
+        taxMode:
+          type: string
+          enum: [inclusive, exclusive]
     Address:
       type: object
       properties:
@@ -1063,12 +1878,14 @@ components:
         email:
           type: string
         state_id:
-          type: string
+          type: integer
           nullable: true
         country:
           type: string
+          description: An ISO 3166-1 alpha-2 country code, or `XX` when unknown.
         postal_code:
           type: string
+          nullable: true
       example:
         name: Ted Tebex
         first_name: Ted
@@ -1076,10 +1893,14 @@ components:
         address: 37 Broadhurst Gardens, London, United Kingdom, NW6 3QT
         email: example@tebex.io
         state_id: null
-        country: UK
+        country: GB
         postal_code: NW6 3QT
     Sale:
       type: object
+      required:
+        - name
+        - discount_type
+        - amount
       properties:
         name:
           type: string
@@ -1092,8 +1913,87 @@ components:
           example: amount
         amount:
           type: number
-          description: The amount or percentage to deduct
+          minimum: 0.01
+          maximum: 500
+          description: The amount or percentage to deduct. For `percentage`, use a value up to 100.
           example: 4.99
+    PaymentUsername:
+      type: object
+      nullable: true
+      description: A customer's user ID and, where Tebex can look it up, their display name.
+      properties:
+        id:
+          type: string
+          description: The user ID (the `username` or `targetUsername` that was sent).
+          example: "76561198012345678"
+        username:
+          type: string
+          description: The display name for the user ID, or the ID itself when no name is found.
+          example: TedTebex
+    PaymentDeclineReason:
+      type: object
+      nullable: true
+      properties:
+        code:
+          type: string
+          example: insufficient_funds
+        message:
+          type: string
+          description: A human-readable explanation of the decline.
+    PaymentCoupon:
+      type: object
+      properties:
+        id:
+          type: integer
+        code:
+          type: string
+        type:
+          type: string
+        discount_type:
+          type: string
+        discount_percentage:
+          type: number
+          format: float
+        discount_amount:
+          type: number
+          format: float
+    PaymentGiftCard:
+      type: object
+      properties:
+        card_number:
+          type: string
+        amount:
+          type: object
+          properties:
+            amount:
+              type: number
+              format: float
+            currency:
+              type: string
+            base_currency:
+              type: string
+            base_currency_amount:
+              type: number
+              format: float
+    PaymentRevenueShare:
+      type: object
+      properties:
+        type:
+          type: string
+          example: revenue_share
+        amount:
+          type: number
+          format: float
+          description: The amount credited to the wallet.
+        gateway_fee:
+          type: number
+          format: float
+          description: The gateway fee taken from this share, as an amount.
+        currency:
+          type: string
+        wallet_reference:
+          type: string
+          nullable: true
     Payment:
       type: object
       nullable: true
@@ -1103,6 +2003,7 @@ components:
           example: "tbx-26929122a56954-0e15be"
         status:
           type: object
+          description: The payment status, for example `Complete` (1), `Refund` (2), `Chargeback` (3), `Declined` (18), `Refund Pending` (21).
           properties:
             id:
               type: integer
@@ -1112,11 +2013,20 @@ components:
               example: "Complete"
         payment_sequence:
           type: string
+          description: One of `oneoff`, `first` (the first payment of a subscription), `recurring` (a renewal), `single` or `mixed`.
           example: "oneoff"
         created_at:
           type: string
           format: date-time
           example: "2022-10-19T15:49:15.000000Z"
+        creator_code:
+          type: string
+          nullable: true
+          description: The creator code used for this payment.
+        creator_code_id:
+          type: integer
+          nullable: true
+          description: The ID of the creator code. Only set on renewal payments.
         price:
           type: object
           properties:
@@ -1127,6 +2037,15 @@ components:
             currency:
               type: string
               example: "USD"
+            base_currency:
+              type: string
+              description: Your project's currency.
+              example: "USD"
+            base_currency_amount:
+              type: number
+              format: float
+              description: The amount in your project's currency.
+              example: 5.35
         price_paid:
           type: object
           properties:
@@ -1137,10 +2056,18 @@ components:
             currency:
               type: string
               example: "USD"
+            base_currency:
+              type: string
+              example: "USD"
+            base_currency_amount:
+              type: number
+              format: float
+              example: 5.35
         payment_method:
           type: object
           properties:
             name:
+              type: string
               example: "Test Payments"
             refundable:
               type: boolean
@@ -1148,9 +2075,14 @@ components:
         revenue_share:
           type: array
           items:
-            $ref: '#/components/schemas/RevenueShare'
+            $ref: '#/components/schemas/PaymentRevenueShare'
+        rev_share_amount:
+          type: number
+          format: float
+          nullable: true
+          description: The amount paid to the creator code's wallet. Only set on renewal payments.
         decline_reason:
-          type: string
+          $ref: '#/components/schemas/PaymentDeclineReason'
         fees:
           type: object
           properties:
@@ -1164,6 +2096,13 @@ components:
                 currency:
                   type: string
                   example: "USD"
+                base_currency:
+                  type: string
+                  example: "USD"
+                base_currency_amount:
+                  type: number
+                  format: float
+                  example: 0.00
             gateway:
               type: object
               properties:
@@ -1174,6 +2113,13 @@ components:
                 currency:
                   type: string
                   example: "USD"
+                base_currency:
+                  type: string
+                  example: "USD"
+                base_currency_amount:
+                  type: number
+                  format: float
+                  example: 0.45
         customer:
           type: object
           properties:
@@ -1190,14 +2136,14 @@ components:
               type: string
               example: "1.2.3.4"
             username:
-              type: string
-              nullable: true
+              $ref: '#/components/schemas/PaymentUsername'
             marketing_consent:
               type: boolean
               example: false
             country:
               type: string
-              example: "TS"
+              nullable: true
+              example: "US"
             postal_code:
               type: string
               nullable: true
@@ -1207,54 +2153,102 @@ components:
             type: object
             properties:
               id:
+                type: integer
+                nullable: true
+                description: The Tebex package ID, or `null` for packages created through the Checkout API without `trial_days`.
+              type:
                 type: string
                 nullable: true
+                description: The package `type`, for example `single` or `subscription`.
               name:
                 type: string
               quantity:
                 type: integer
               base_price:
+                type: object
+                description: The price of one unit of this product before discounts.
                 properties:
                   amount:
                     type: number
                     format: float
                   currency:
                     type: string
+                  base_currency:
+                    type: string
+                  base_currency_amount:
+                    type: number
+                    format: float
               paid_price:
                 type: object
+                description: The price paid for this product. `0` for a product that started a free trial.
                 properties:
                   amount:
                     type: number
                     format: float
                   currency:
                     type: string
+                  base_currency:
+                    type: string
+                  base_currency_amount:
+                    type: number
+                    format: float
               variables:
                 type: array
                 items:
-                  type: string
+                  type: object
+                  properties:
+                    identifier:
+                      type: string
+                    option:
+                      type: string
+                      nullable: true
               expires_at:
                 type: string
                 format: date-time
                 nullable: true
               custom:
-                type: object
-                description: Any custom data associated with the payment
-              username:
-                type: string
                 nullable: true
+                description: Any custom data associated with the product
+              username:
+                $ref: '#/components/schemas/PaymentUsername'
+              servers:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: integer
+                    name:
+                      type: string
         coupons:
           type: array
           items:
-            type: object
+            $ref: '#/components/schemas/PaymentCoupon'
         gift_cards:
           type: array
           items:
-            type: object
+            $ref: '#/components/schemas/PaymentGiftCard'
         recurring_payment_reference:
           type: string
           nullable: true
+          description: The recurring payment created or renewed by this payment. `null` when there is none, or when a payment created more than one recurring payment.
         custom:
-          type: object
+          nullable: true
+          description: The custom data stored on the basket. This is usually an object; an empty object can be returned as an empty array.
+        currency_symbol:
+          type: string
+          nullable: true
+          description: The currency symbol, when regional pricing was used.
+        payment_method_saved:
+          type: boolean
+          description: Whether the customer saved their payment method.
+        paid_by_verified_customer:
+          type: boolean
+        settled_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: When the payment was settled to your wallet.
     TebexWebhook:
       type: object
       properties:
@@ -1512,36 +2506,56 @@ components:
           example: "2022-12-16T16:43:06.000000Z"
         paused_at:
           type: string
-          format: date-time
           nullable: true
+          description: When the recurring payment was paused (UTC, `YYYY-MM-DD HH:MM:SS`).
+          example: null
         paused_until:
           type: string
-          format: date-time
           nullable: true
+          description: When a paused recurring payment will be reactivated (`YYYY-MM-DD HH:MM:SS`), or `null` for an indefinite pause.
+          example: null
         next_payment_date:
           type: string
-          example: "2022-12-30T16:43:06"
+          description: The date of the next renewal (UTC, `YYYY-MM-DD HH:MM:SS`). The response to reactivating a recurring payment with `PUT /recurring-payments/{reference}/status` returns it in ISO 8601 format instead.
+          example: "2022-12-30 16:43:06"
         reference:
           type: string
+          description: The recurring payment reference without the `tbx-r-` prefix. Endpoints accept the reference with or without the prefix.
           example: "88"
         account_id:
           type: integer
           example: 1
         interval:
           type: string
+          description: The billing interval as an ISO 8601 duration.
+          example: "P2W"
+        period:
+          type: string
+          description: The same as `interval`.
           example: "P2W"
         cancelled_at:
           type: string
-          format: date-time
           nullable: true
+          description: When the recurring payment was cancelled (UTC, `YYYY-MM-DD HH:MM:SS`). Only set once it is actually cancelled.
+          example: null
         cancellation_requested_at:
           type: string
-          format: date-time
           nullable: true
+          description: When cancellation was requested (UTC, `YYYY-MM-DD HH:MM:SS`), for example with `DELETE /recurring-payments/{reference}`. The recurring payment is cancelled at its next renewal.
           example: "2024-07-25 14:01:03"
         status:
           type: object
-          description: The current status of the recurring payment. A recurring payment with a scheduled upgrade has status `id` 9 with description `Pending Upgrade`; it remains active and returns to `Active` once the upgrade is applied at the next renewal.
+          description: |-
+            The current status of the recurring payment. The `id` and `description` values are:
+            - 1 `Pending`
+            - 2 `Active`
+            - 3 `Overdue`
+            - 4 `Expired`
+            - 5 `Cancelled`
+            - 6 `Paused`
+            - 7 `Pending Downgrade`
+            - 8 `Trial`
+            - 9 `Pending Upgrade`: a scheduled upgrade. The recurring payment remains active and returns to `Active` once the upgrade is applied at the next renewal.
           properties:
             id:
               type: integer
@@ -1555,24 +2569,20 @@ components:
               example: "Active"
             active:
               type: integer
+              description: "`1` when the recurring payment is active, otherwise `0`."
               example: 1
         amount:
-          type: object
-          properties:
-            amount:
-              type: number
+          description: The renewal price before tax. For recurring payments created from baskets that used the removed basket-level `type`, it is a `RecurringPaymentLegacyAmount` object instead.
+          nullable: true
+          oneOf:
+            - type: number
               format: float
-              example: 7
-            tax:
-              type: number
-              format: float
-              example: 1.4
-            period:
-              type: string
-              example: "P2W"
+            - $ref: '#/components/schemas/RecurringPaymentLegacyAmount'
+          example: 7
         cancel_reason:
           type: string
           nullable: true
+          description: A human-readable explanation of how the recurring payment was cancelled.
         links:
           type: object
           properties:
@@ -1584,13 +2594,21 @@ components:
               items:
                 type: string
                 example: "https://checkout.tebex.io/api/payments/tbx-123123aabccd123-bf71ad?type=txn_id"
-  requestBodies:
-    Basket:
-      description: A basket with items to be purchased
-      content:
-        application/json:
-          schema:
-            $ref: '#/components/schemas/Basket'
+    RecurringPaymentLegacyAmount:
+      type: object
+      description: The renewal price of a recurring payment created from a basket that used the removed basket-level `type`.
+      properties:
+        amount:
+          type: number
+          format: float
+          example: 7
+        tax:
+          type: number
+          format: float
+          example: 1.4
+        period:
+          type: string
+          example: "P2W"
   securitySchemes:
     tebex_checkout_auth_basic:
       type: http

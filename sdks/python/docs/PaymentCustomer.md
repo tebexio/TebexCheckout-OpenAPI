@@ -9,7 +9,7 @@ Name | Type | Description | Notes
 **last_name** | **str** |  | [optional] 
 **email** | **str** |  | [optional] 
 **ip** | **str** |  | [optional] 
-**username** | **str** |  | [optional] 
+**username** | [**PaymentUsername**](PaymentUsername.md) |  | [optional] 
 **marketing_consent** | **bool** |  | [optional] 
 **country** | **str** |  | [optional] 
 **postal_code** | **str** |  | [optional] 

@@ -7,6 +7,8 @@ Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **amount** | **float** |  | [optional] 
 **currency** | **str** |  | [optional] 
+**base_currency** | **str** |  | [optional] 
+**base_currency_amount** | **float** |  | [optional] 
 
 ## Example
 

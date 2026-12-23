@@ -8,7 +8,7 @@ Name | Type | Description | Notes
 **LastName** | **string** |  | [optional] 
 **Email** | **string** |  | [optional] 
 **Ip** | **string** |  | [optional] 
-**Username** | **string** |  | [optional] 
+**Username** | [**PaymentUsername**](PaymentUsername.md) |  | [optional] 
 **MarketingConsent** | **bool** |  | [optional] 
 **Country** | **string** |  | [optional] 
 **PostalCode** | **string** |  | [optional] 

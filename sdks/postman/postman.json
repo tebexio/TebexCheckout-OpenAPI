@@ -2,10 +2,10 @@
 	"info": {
 		"name": "Tebex Checkout API",
 		"description": {
-		    "content": "The Checkout APIs are designed to allow our creators to use the Tebex Checkout flow and payment acceptance capabilities without the need to set up a Tebex-powered webstore. Using these APIs allows you to create baskets with custom products (as opposed to pre-created products on our webstore platform), and send customers directly to the checkout flow to proceed with payment options.\n\nYou must receive prior authorisation before the Checkout API is enabled on your account. Please contact customer support or your account manager to discover if you qualify to use the Checkout API before beginning integration.",
+		    "content": "The Checkout APIs are designed to allow our creators to use the Tebex Checkout flow and payment acceptance capabilities without the need to set up a Tebex-powered webstore. Using these APIs allows you to create baskets with custom products (as opposed to pre-created products on our webstore platform), and send customers directly to the checkout flow to proceed with payment options.\n\nYou must receive prior authorisation before the Checkout API is enabled on your account. Please contact customer support or your account manager to discover if you qualify to use the Checkout API before beginning integration.\n\n### Authentication\nUse HTTP Basic authentication with your project ID as the username and your Checkout API key as the password. Send `Accept: application/json` with every request. Without it, errors that return a `PlainErrorResponse` are returned as HTML pages or redirects instead of JSON.\n\n### Errors\nMost errors are returned as an `ErrorResponse` (`application/problem+json`). Some validation, lock and not-found errors are returned as a plain JSON object with a `message` or `error` string instead (`PlainErrorResponse`).\n\n### Usernames\nProjects that identify their customers (for example game server stores) must provide a `username` for each basket: the customer's user ID on that platform. Standalone projects can leave it out.",
 		    "type": "text/markdown"
 		},
-		"version": "1.2.0",
+		"version": "1.3.0",
 		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
 	},
 	"item": [
@@ -37,6 +37,49 @@
                                     "body": {
                                         "mode": "raw",
                                         "raw": "{\n  \"basket\" : {\n    \"first_name\" : \"Neil\",\n    \"last_name\" : \"McNeil\",\n    \"email\" : \"example@tebex.io\",\n    \"ip\" : \"203.0.113.10\",\n    \"return_url\" : \"https://tebex.io\",\n    \"complete_url\" : \"https://tebex.io\",\n    \"custom\" : {\n      \"trackingId\" : 127\n    }\n  },\n  \"items\" : [ {\n    \"package\" : {\n      \"name\" : \"1000 Gold\",\n      \"price\" : 1.27,\n      \"type\" : \"single\"\n    },\n    \"qty\" : 1\n  }, {\n    \"package\" : {\n      \"name\" : \"VIP Membership\",\n      \"price\" : 4.99,\n      \"type\" : \"subscription\",\n      \"expiry_period\" : \"month\",\n      \"expiry_length\" : 1\n    },\n    \"qty\" : 1\n  } ]\n}",
+                                        "options": {
+                                            "raw": {
+                                                "language": "json"
+                                            }
+                                        }
+                                    },
+                                    "url": {
+                                        "raw": "{{baseUrl}}/checkout",
+                                        "host": [
+                                            "{{baseUrl}}"
+                                        ],
+                                        "path": [
+                                            "checkout"
+                                        ],
+                                        "variable": [
+                                        ],
+                                        "query": [
+                                        ]
+                                    },
+                                    "description": "This API call allows the complete checkout flow (create basket, add items, add sale) to be made in a single API call, for when the Seller is managing the basket locally. **This endpoint requires prior approval - please contact your account manager.**"
+                                }
+                            },
+                            {
+                                "name": "usernameAndGift",
+                                "request": {
+                                    "method": "POST",
+                                    "header": [
+                                        {
+                                            "key": "Content-Type",
+                                            "value": "application/json",
+                                            "description": "",
+                                            "disabled": false
+                                        },
+                                        {
+                                            "key": "Accept",
+                                            "value": "application/json",
+                                            "description": "",
+                                            "disabled": false
+                                        }
+                                    ],
+                                    "body": {
+                                        "mode": "raw",
+                                        "raw": "{\n  \"basket\" : {\n    \"email\" : \"example@tebex.io\",\n    \"username\" : \"76561198012345678\",\n    \"ip\" : \"203.0.113.10\",\n    \"return_url\" : \"https://tebex.io\",\n    \"complete_url\" : \"https://tebex.io\"\n  },\n  \"items\" : [ {\n    \"package\" : {\n      \"name\" : \"VIP Rank\",\n      \"price\" : 9.99\n    },\n    \"qty\" : 1\n  }, {\n    \"package\" : {\n      \"name\" : \"VIP Rank (gift)\",\n      \"price\" : 9.99\n    },\n    \"qty\" : 1,\n    \"targetUsername\" : \"76561198087654321\"\n  } ]\n}",
                                         "options": {
                                             "raw": {
                                                 "language": "json"
@@ -90,7 +133,7 @@
                                     ],
                                     "body": {
                                         "mode": "raw",
-                                        "raw": "{\n \"return_url\": \"<string>\",\n \"complete_url\": \"<string>\",\n \"custom\": \"<string>\",\n \"first_name\": \"<string>\",\n \"last_name\": \"<string>\",\n \"email\": \"<string>\",\n \"complete_auto_redirect\": \"<string>\",\n \"country\": \"<string>\",\n \"creator_code\": \"<string>\",\n \"ip\": \"<string>\"\n}",
+                                        "raw": "{\n \"return_url\": \"<string>\",\n \"complete_url\": \"<string>\",\n \"custom\": \"<string>\",\n \"first_name\": \"<string>\",\n \"last_name\": \"<string>\",\n \"email\": \"<string>\",\n \"name\": \"<string>\",\n \"username\": \"<string>\",\n \"cancel_url\": \"<string>\",\n \"expires_at\": \"<string>\",\n \"complete_auto_redirect\": \"<string>\",\n \"country\": \"<string>\",\n \"state_id\": \"<number>\",\n \"postal_code\": \"<string>\",\n \"creator_code\": \"<string>\",\n \"ip\": \"<string>\"\n}",
                                         "options": {
                                             "raw": {
                                                 "language": "json"
@@ -166,7 +209,7 @@
                         },
 	                        {
     "name": "/baskets/:ident",
-                "description": "This will update the customer's details on the basket. If the customer is already logged in and a new email is provided, they will be logged out.",
+                "description": "This will update the customer's details on the basket. Only the fields you send are changed. If the customer is already logged in and a new email is provided, they will be logged out.  The basket must belong to the authenticated project.",
                  "item": [
                             {
                                 "name": "Update a basket's details, including expiry date.",
@@ -178,11 +221,17 @@
                                             "value": "application/json",
                                             "description": "",
                                             "disabled": false
+                                        },
+                                        {
+                                            "key": "Accept",
+                                            "value": "application/json",
+                                            "description": "",
+                                            "disabled": false
                                         }
                                     ],
                                     "body": {
                                         "mode": "raw",
-                                        "raw": "{\n \"country\": \"<string>\",\n \"name\": \"<string>\",\n \"state_id\": \"<string>\",\n \"first_name\": \"<string>\",\n \"last_name\": \"<string>\",\n \"postal_code\": \"<string>\",\n \"creator_code\": \"<string>\",\n \"complete_auto_redirect\": \"<string>\",\n \"expires_at\": \"<string>\"\n}",
+                                        "raw": "{\n \"first_name\": \"<string>\",\n \"last_name\": \"<string>\",\n \"name\": \"<string>\",\n \"email\": \"<string>\",\n \"country\": \"<string>\",\n \"state_id\": \"<number>\",\n \"postal_code\": \"<string>\",\n \"creator_code\": \"<string>\",\n \"complete_auto_redirect\": \"<string>\",\n \"return_url\": \"<string>\",\n \"complete_url\": \"<string>\",\n \"cancel_url\": \"<string>\",\n \"username\": \"<string>\",\n \"ip\": \"<string>\",\n \"custom\": \"<string>\",\n \"expires_at\": \"<string>\"\n}",
                                         "options": {
                                             "raw": {
                                                 "language": "json"
@@ -208,14 +257,14 @@
                                         "query": [
                                         ]
                                     },
-                                    "description": "This will update the customer's details on the basket. If the customer is already logged in and a new email is provided, they will be logged out."
+                                    "description": "This will update the customer's details on the basket. Only the fields you send are changed. If the customer is already logged in and a new email is provided, they will be logged out.  The basket must belong to the authenticated project."
                                 }
                             }
                             ]
                         },
 	                        {
     "name": "/baskets/:ident/packages",
-                "description": "This adds a package (an object describing the product) to the basket `{ident}`. Each request adds exactly **one** package.  A basket can hold both one-time (`single`) and `subscription` packages. To build a mixed basket, call this endpoint once per package against the same basket, for example one request with the one-time package and a second request with the subscription package. Two packages cannot be sent in the same request.  For a subscription, set `package.type` to `subscription` and provide `package.expiry_period` and `package.expiry_length`. When the basket is paid, each subscription package creates its own recurring payment (`tbx-r-` reference). One-time packages in the same basket are charged once. By default, a basket containing a subscription can only be paid with payment methods that support recurring billing.  **This endpoint requires prior approval. Please contact your account manager.**",
+                "description": "This adds a package (an object describing the product) to the basket `{ident}`. Each request adds exactly **one** package.  A basket can hold both one-time (`single`) and `subscription` packages. To build a mixed basket, call this endpoint once per package against the same basket, for example one request with the one-time package and a second request with the subscription package. Two packages cannot be sent in the same request.  For a subscription, set `package.type` to `subscription` and provide `package.expiry_period` and `package.expiry_length`. When the basket is paid, each subscription package creates its own recurring payment (`tbx-r-` reference). One-time packages in the same basket are charged once. By default, a basket containing a subscription can only be paid with payment methods that support recurring billing.  On projects that identify customers, each package needs a username: send `targetUsername`, or set `username` on the basket first. Otherwise the request returns `400` \"Username not provided\". The basket's `username` is still required before the customer can pay.  **This endpoint requires prior approval. Please contact your account manager.**",
                  "item": [
                             {
                                 "name": "Add a package to the basket",
@@ -237,7 +286,7 @@
                                     ],
                                     "body": {
                                         "mode": "raw",
-                                        "raw": "{\n \"package\": \"<string>\",\n \"qty\": \"<number>\",\n \"type\": \"<string>\",\n \"revenue_share\": \"<string>\"\n}",
+                                        "raw": "{\n \"package\": \"<string>\",\n \"qty\": \"<number>\",\n \"type\": \"<string>\",\n \"targetUsername\": \"<string>\",\n \"custom\": \"<string>\",\n \"revenue_share\": \"<string>\"\n}",
                                         "options": {
                                             "raw": {
                                                 "language": "json"
@@ -264,20 +313,26 @@
                                         "query": [
                                         ]
                                     },
-                                    "description": "This adds a package (an object describing the product) to the basket `{ident}`. Each request adds exactly **one** package.  A basket can hold both one-time (`single`) and `subscription` packages. To build a mixed basket, call this endpoint once per package against the same basket, for example one request with the one-time package and a second request with the subscription package. Two packages cannot be sent in the same request.  For a subscription, set `package.type` to `subscription` and provide `package.expiry_period` and `package.expiry_length`. When the basket is paid, each subscription package creates its own recurring payment (`tbx-r-` reference). One-time packages in the same basket are charged once. By default, a basket containing a subscription can only be paid with payment methods that support recurring billing.  **This endpoint requires prior approval. Please contact your account manager.**"
+                                    "description": "This adds a package (an object describing the product) to the basket `{ident}`. Each request adds exactly **one** package.  A basket can hold both one-time (`single`) and `subscription` packages. To build a mixed basket, call this endpoint once per package against the same basket, for example one request with the one-time package and a second request with the subscription package. Two packages cannot be sent in the same request.  For a subscription, set `package.type` to `subscription` and provide `package.expiry_period` and `package.expiry_length`. When the basket is paid, each subscription package creates its own recurring payment (`tbx-r-` reference). One-time packages in the same basket are charged once. By default, a basket containing a subscription can only be paid with payment methods that support recurring billing.  On projects that identify customers, each package needs a username: send `targetUsername`, or set `username` on the basket first. Otherwise the request returns `400` \"Username not provided\". The basket's `username` is still required before the customer can pay.  **This endpoint requires prior approval. Please contact your account manager.**"
                                 }
                             }
                             ]
                         },
 	                        {
     "name": "/baskets/:ident/packages/:rows.id",
-                "description": "This will remove the given `{rows.id}` from the basket `{ident}`. The basket must be re-fetched after running to receive updated totals.",
+                "description": "This will remove the given `{rows.id}` from the basket `{ident}`. Rows for packages that require the removed package are removed too. The basket must be re-fetched after running to receive updated totals.",
                  "item": [
                             {
                                 "name": "Remove a row from the basket",
                                 "request": {
                                     "method": "DELETE",
                                     "header": [
+                                        {
+                                            "key": "Accept",
+                                            "value": "application/json",
+                                            "description": "",
+                                            "disabled": false
+                                        }
                                     ],
                                     "body": {
                                         "mode": "raw",
@@ -314,14 +369,14 @@
                                         "query": [
                                         ]
                                     },
-                                    "description": "This will remove the given `{rows.id}` from the basket `{ident}`. The basket must be re-fetched after running to receive updated totals."
+                                    "description": "This will remove the given `{rows.id}` from the basket `{ident}`. Rows for packages that require the removed package are removed too. The basket must be re-fetched after running to receive updated totals."
                                 }
                             }
                             ]
                         },
 	                        {
     "name": "/baskets/:ident/sales",
-                "description": "Adds a `Sale` to the basket with `{ident}`. **Sales cannot be applied to baskets with `revenue_share` set.**",
+                "description": "Adds a `Sale` to the basket with `{ident}`. **Sales cannot be applied to baskets with `revenue_share` set.**  A basket has at most one sale added through the API: adding a sale replaces the one already added. Sales configured on your project still apply as well. The sale applies to every row in the basket. An `amount` discount is taken from each item and never takes an item below zero.",
                  "item": [
                             {
                                 "name": "Add a sale to the basket",
@@ -370,7 +425,7 @@
                                         "query": [
                                         ]
                                     },
-                                    "description": "Adds a `Sale` to the basket with `{ident}`. **Sales cannot be applied to baskets with `revenue_share` set.**"
+                                    "description": "Adds a `Sale` to the basket with `{ident}`. **Sales cannot be applied to baskets with `revenue_share` set.**  A basket has at most one sale added through the API: adding a sale replaces the one already added. Sales configured on your project still apply as well. The sale applies to every row in the basket. An `amount` discount is taken from each item and never takes an item below zero."
                                 }
                             }
                             ]
@@ -381,8 +436,58 @@
 	            "name": "Payments",
 	            "item": [
 	                        {
+    "name": "/payments/:txnId/invoice?type&#x3D;txn_id",
+                "description": "Returns the invoice for the payment as a PDF file. Invoices are only available for payments where the customer entered their company and tax details at checkout (Checkout for Business); other payments return `404`.",
+                 "item": [
+                            {
+                                "name": "Download the invoice for a payment",
+                                "request": {
+                                    "method": "GET",
+                                    "header": [
+                                        {
+                                            "key": "Accept",
+                                            "value": "application/pdf",
+                                            "description": "",
+                                            "disabled": false
+                                        }
+                                    ],
+                                    "body": {
+                                        "mode": "raw",
+                                        "raw": "",
+                                        "options": {
+                                            "raw": {
+                                                "language": "json"
+                                            }
+                                        }
+                                    },
+                                    "url": {
+                                        "raw": "{{baseUrl}}/payments/:txnId/invoice?type&#x3D;txn_id",
+                                        "host": [
+                                            "{{baseUrl}}"
+                                        ],
+                                        "path": [
+                                            "payments",
+                                            ":txnId",
+                                            "invoice?type&#x3D;txn_id"
+                                        ],
+                                        "variable": [
+                                            {
+                                                "key": "txnId",
+                                                "value": "",
+                                                "description": "The transaction ID of the payment."
+                                            }
+                                        ],
+                                        "query": [
+                                        ]
+                                    },
+                                    "description": "Returns the invoice for the payment as a PDF file. Invoices are only available for payments where the customer entered their company and tax details at checkout (Checkout for Business); other payments return `404`."
+                                }
+                            }
+                            ]
+                        },
+	                        {
     "name": "/payments/:txnId/refund?type&#x3D;txn_id",
-                "description": "This will refund the given payment associated with this transaction id.",
+                "description": "This will refund the full amount of the given payment associated with this transaction id. Partial refunds are not supported. No request body is needed.  Many payment methods refund asynchronously, so the returned payment usually has the status `Refund Pending` (id 21) rather than `Refund`.",
                  "item": [
                             {
                                 "name": "Refund a payment by its transaction ID",
@@ -425,14 +530,14 @@
                                         "query": [
                                         ]
                                     },
-                                    "description": "This will refund the given payment associated with this transaction id."
+                                    "description": "This will refund the full amount of the given payment associated with this transaction id. Partial refunds are not supported. No request body is needed.  Many payment methods refund asynchronously, so the returned payment usually has the status `Refund Pending` (id 21) rather than `Refund`."
                                 }
                             }
                             ]
                         },
 	                        {
     "name": "/payments/:txnId?type&#x3D;txn_id",
-                "description": "This will fetch the given payment associated with this transaction id. Single payment transaction IDs begin with `tbx-`",
+                "description": "This will fetch the given payment associated with this transaction id. Single payment transaction IDs begin with `tbx-`.  Keep `?type=txn_id` in the URL: without it, the ID is looked up as an internal numeric ID and a `tbx-` transaction ID returns `404`. Payments that belong to another project also return `404`.",
                  "item": [
                             {
                                 "name": "Fetch a payment by its transaction ID",
@@ -474,7 +579,7 @@
                                         "query": [
                                         ]
                                     },
-                                    "description": "This will fetch the given payment associated with this transaction id. Single payment transaction IDs begin with `tbx-`"
+                                    "description": "This will fetch the given payment associated with this transaction id. Single payment transaction IDs begin with `tbx-`.  Keep `?type=txn_id` in the URL: without it, the ID is looked up as an internal numeric ID and a `tbx-` transaction ID returns `404`. Payments that belong to another project also return `404`."
                                 }
                             }
                             ]
@@ -486,7 +591,7 @@
 	            "item": [
 	                        {
     "name": "/recurring-payments/:reference",
-                "description": "This cancels the recurring payment for the reference provided. Recurring payment references start with `tbx-r-`",
+                "description": "This requests cancellation of the recurring payment for the reference provided. Recurring payment references start with `tbx-r-`.  The cancellation takes effect at the next renewal: `cancellation_requested_at` is set now, and the recurring payment keeps its current status (and the customer keeps access) until then. `cancelled_at` is set when it is actually cancelled.  A recurring payment that is not active (for example `Paused`, `Pending`, `Expired` or `Cancelled`) is returned unchanged with `200`.",
                  "item": [
                             {
                                 "name": "Cancel a recurring payment",
@@ -528,7 +633,7 @@
                                         "query": [
                                         ]
                                     },
-                                    "description": "This cancels the recurring payment for the reference provided. Recurring payment references start with `tbx-r-`"
+                                    "description": "This requests cancellation of the recurring payment for the reference provided. Recurring payment references start with `tbx-r-`.  The cancellation takes effect at the next renewal: `cancellation_requested_at` is set now, and the recurring payment keeps its current status (and the customer keeps access) until then. `cancelled_at` is set when it is actually cancelled.  A recurring payment that is not active (for example `Paused`, `Pending`, `Expired` or `Cancelled`) is returned unchanged with `200`."
                                 }
                             }
                             ]
@@ -584,7 +689,7 @@
                         },
 	                        {
     "name": "/recurring-payments/:reference",
-                "description": "If the new subscription amount is higher than the existing amount, a pro-rata charge will be made to cover the cost of the new price up until the next billing date.   ### Scheduling an upgrade Provide `\"immediate\": false` to schedule the price change for the next renewal interval instead of applying it now. No charge is made at the time of the request: - The recurring payment's `status.description` becomes `Pending Upgrade`, and `amount` continues to show the current (pre-upgrade) price. - At the next renewal the customer is charged the new price, the status returns to `Active`, and `amount` shows the new price.  Things to be aware of: - To change a pending upgrade, send another request with `\"immediate\": false` and the updated information. - Pausing a recurring payment does not cancel a pending upgrade. - To cancel a pending upgrade, send an `\"immediate\": true` update containing the currently active (pre-upgrade) subscription information. This restores the `Active` status and no additional charge is made. - A recurring payment that is cancelled, expired, or otherwise not active cannot be updated and returns `400`.  **This endpoint requires prior approval - please contact your account manager.**",
+                "description": "If the new subscription amount is higher than the existing amount, a pro-rata charge will be made to cover the cost of the new price up until the next billing date.  ### Scheduling an upgrade Provide `\"immediate\": false` to schedule the price change for the next renewal interval instead of applying it now. No charge is made at the time of the request: - The recurring payment's `status.description` becomes `Pending Upgrade`, and `amount` continues to show the current (pre-upgrade) price. - At the next renewal the customer is charged the new price, the status returns to `Active`, and `amount` shows the new price.  Things to be aware of: - `\"immediate\": false` only schedules price increases. Scheduling a price decrease is not supported; apply it with `\"immediate\": true` instead. - To change a pending upgrade, send another request with `\"immediate\": false` and the updated information. - Pausing a recurring payment does not cancel a pending upgrade. - To cancel a pending upgrade, send an `\"immediate\": true` update containing the currently active (pre-upgrade) subscription information, without `package.id`. This restores the `Active` status and no additional charge is made. - `\"immediate\": false` returns `400` for a recurring payment that is cancelled, expired or paused, or that has a pending billing frequency change. - A subscription that is still in its free trial, or that has an overdue payment, cannot be changed and returns `400`.  ### Changing the billing frequency Sending a `package.expiry_period` and `package.expiry_length` that differ from the current `interval` changes the billing frequency. The new price and frequency apply from the next renewal, and no charge is made now; `immediate` is ignored. Frequency changes return `400` while the recurring payment is cancelled, expired, overdue, paused, in a free trial, or has a pending upgrade or downgrade. While a frequency change is pending, an `\"immediate\": true` change makes no pro-rata charge.  **This endpoint requires prior approval - please contact your account manager.**",
                  "item": [
                             {
                                 "name": "Update a subscription with a new product / amount to pay - replacing the existing product",
@@ -632,7 +737,7 @@
                                         "query": [
                                         ]
                                     },
-                                    "description": "If the new subscription amount is higher than the existing amount, a pro-rata charge will be made to cover the cost of the new price up until the next billing date.   ### Scheduling an upgrade Provide `\"immediate\": false` to schedule the price change for the next renewal interval instead of applying it now. No charge is made at the time of the request: - The recurring payment's `status.description` becomes `Pending Upgrade`, and `amount` continues to show the current (pre-upgrade) price. - At the next renewal the customer is charged the new price, the status returns to `Active`, and `amount` shows the new price.  Things to be aware of: - To change a pending upgrade, send another request with `\"immediate\": false` and the updated information. - Pausing a recurring payment does not cancel a pending upgrade. - To cancel a pending upgrade, send an `\"immediate\": true` update containing the currently active (pre-upgrade) subscription information. This restores the `Active` status and no additional charge is made. - A recurring payment that is cancelled, expired, or otherwise not active cannot be updated and returns `400`.  **This endpoint requires prior approval - please contact your account manager.**"
+                                    "description": "If the new subscription amount is higher than the existing amount, a pro-rata charge will be made to cover the cost of the new price up until the next billing date.  ### Scheduling an upgrade Provide `\"immediate\": false` to schedule the price change for the next renewal interval instead of applying it now. No charge is made at the time of the request: - The recurring payment's `status.description` becomes `Pending Upgrade`, and `amount` continues to show the current (pre-upgrade) price. - At the next renewal the customer is charged the new price, the status returns to `Active`, and `amount` shows the new price.  Things to be aware of: - `\"immediate\": false` only schedules price increases. Scheduling a price decrease is not supported; apply it with `\"immediate\": true` instead. - To change a pending upgrade, send another request with `\"immediate\": false` and the updated information. - Pausing a recurring payment does not cancel a pending upgrade. - To cancel a pending upgrade, send an `\"immediate\": true` update containing the currently active (pre-upgrade) subscription information, without `package.id`. This restores the `Active` status and no additional charge is made. - `\"immediate\": false` returns `400` for a recurring payment that is cancelled, expired or paused, or that has a pending billing frequency change. - A subscription that is still in its free trial, or that has an overdue payment, cannot be changed and returns `400`.  ### Changing the billing frequency Sending a `package.expiry_period` and `package.expiry_length` that differ from the current `interval` changes the billing frequency. The new price and frequency apply from the next renewal, and no charge is made now; `immediate` is ignored. Frequency changes return `400` while the recurring payment is cancelled, expired, overdue, paused, in a free trial, or has a pending upgrade or downgrade. While a frequency change is pending, an `\"immediate\": true` change makes no pro-rata charge.  **This endpoint requires prior approval - please contact your account manager.**"
                                 }
                             }
                             ]

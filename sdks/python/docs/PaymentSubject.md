@@ -6,7 +6,7 @@
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **transaction_id** | **str** |  | [optional] 
-**status** | [**PaymentStatus**](PaymentStatus.md) |  | [optional] 
+**status** | [**PaymentSubjectStatus**](PaymentSubjectStatus.md) |  | [optional] 
 **payment_sequence** | **str** |  | [optional] 
 **created_at** | **datetime** |  | [optional] 
 **price** | [**PaymentSubjectPrice**](PaymentSubjectPrice.md) |  | [optional] 

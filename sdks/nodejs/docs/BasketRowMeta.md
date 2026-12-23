@@ -19,8 +19,8 @@ Name | Type | Description | Notes
 **deliverableTypes** | **[String]** |  | [optional] 
 **downloadLink** | **String** |  | [optional] 
 **hasSellerProtection** | **Boolean** |  | [optional] 
-**itemType** | **String** |  | [optional] 
-**revenueShare** | **[Number]** |  | [optional] 
+**itemType** | [**BasketRowMetaItemType**](BasketRowMetaItemType.md) |  | [optional] 
+**revenueShare** | [**[BasketRowMetaRevenueShareInner]**](BasketRowMetaRevenueShareInner.md) |  | [optional] 
 **image** | **String** |  | [optional] 
 **realprice** | **Number** |  | [optional] 
 

@@ -17,7 +17,7 @@ Method | HTTP request | Description
 
 Cancel a recurring payment
 
-This cancels the recurring payment for the reference provided. Recurring payment references start with &#x60;tbx-r-&#x60;
+This requests cancellation of the recurring payment for the reference provided. Recurring payment references start with &#x60;tbx-r-&#x60;.  The cancellation takes effect at the next renewal: &#x60;cancellation_requested_at&#x60; is set now, and the recurring payment keeps its current status (and the customer keeps access) until then. &#x60;cancelled_at&#x60; is set when it is actually cancelled.  A recurring payment that is not active (for example &#x60;Paused&#x60;, &#x60;Pending&#x60;, &#x60;Expired&#x60; or &#x60;Cancelled&#x60;) is returned unchanged with &#x60;200&#x60;.
 
 ### Example
 
@@ -158,7 +158,7 @@ Name | Type | Description  | Notes
 ### HTTP request headers
 
 - **Content-Type**: application/json
-- **Accept**: application/json
+- **Accept**: application/json, application/problem+json
 
 
 ## updateSubscription
@@ -167,7 +167,7 @@ Name | Type | Description  | Notes
 
 Update a subscription with a new product / amount to pay - replacing the existing product
 
-If the new subscription amount is higher than the existing amount, a pro-rata charge will be made to cover the cost of the new price up until the next billing date.   ### Scheduling an upgrade Provide &#x60;\&quot;immediate\&quot;: false&#x60; to schedule the price change for the next renewal interval instead of applying it now. No charge is made at the time of the request: - The recurring payment&#39;s &#x60;status.description&#x60; becomes &#x60;Pending Upgrade&#x60;, and &#x60;amount&#x60; continues to show the current (pre-upgrade) price. - At the next renewal the customer is charged the new price, the status returns to &#x60;Active&#x60;, and &#x60;amount&#x60; shows the new price.  Things to be aware of: - To change a pending upgrade, send another request with &#x60;\&quot;immediate\&quot;: false&#x60; and the updated information. - Pausing a recurring payment does not cancel a pending upgrade. - To cancel a pending upgrade, send an &#x60;\&quot;immediate\&quot;: true&#x60; update containing the currently active (pre-upgrade) subscription information. This restores the &#x60;Active&#x60; status and no additional charge is made. - A recurring payment that is cancelled, expired, or otherwise not active cannot be updated and returns &#x60;400&#x60;.  **This endpoint requires prior approval - please contact your account manager.**
+If the new subscription amount is higher than the existing amount, a pro-rata charge will be made to cover the cost of the new price up until the next billing date.  ### Scheduling an upgrade Provide &#x60;\&quot;immediate\&quot;: false&#x60; to schedule the price change for the next renewal interval instead of applying it now. No charge is made at the time of the request: - The recurring payment&#39;s &#x60;status.description&#x60; becomes &#x60;Pending Upgrade&#x60;, and &#x60;amount&#x60; continues to show the current (pre-upgrade) price. - At the next renewal the customer is charged the new price, the status returns to &#x60;Active&#x60;, and &#x60;amount&#x60; shows the new price.  Things to be aware of: - &#x60;\&quot;immediate\&quot;: false&#x60; only schedules price increases. Scheduling a price decrease is not supported; apply it with &#x60;\&quot;immediate\&quot;: true&#x60; instead. - To change a pending upgrade, send another request with &#x60;\&quot;immediate\&quot;: false&#x60; and the updated information. - Pausing a recurring payment does not cancel a pending upgrade. - To cancel a pending upgrade, send an &#x60;\&quot;immediate\&quot;: true&#x60; update containing the currently active (pre-upgrade) subscription information, without &#x60;package.id&#x60;. This restores the &#x60;Active&#x60; status and no additional charge is made. - &#x60;\&quot;immediate\&quot;: false&#x60; returns &#x60;400&#x60; for a recurring payment that is cancelled, expired or paused, or that has a pending billing frequency change. - A subscription that is still in its free trial, or that has an overdue payment, cannot be changed and returns &#x60;400&#x60;.  ### Changing the billing frequency Sending a &#x60;package.expiry_period&#x60; and &#x60;package.expiry_length&#x60; that differ from the current &#x60;interval&#x60; changes the billing frequency. The new price and frequency apply from the next renewal, and no charge is made now; &#x60;immediate&#x60; is ignored. Frequency changes return &#x60;400&#x60; while the recurring payment is cancelled, expired, overdue, paused, in a free trial, or has a pending upgrade or downgrade. While a frequency change is pending, an &#x60;\&quot;immediate\&quot;: true&#x60; change makes no pro-rata charge.  **This endpoint requires prior approval - please contact your account manager.**
 
 ### Example
 
@@ -212,5 +212,5 @@ Name | Type | Description  | Notes
 ### HTTP request headers
 
 - **Content-Type**: application/json
-- **Accept**: application/json
+- **Accept**: application/json, application/problem+json
 

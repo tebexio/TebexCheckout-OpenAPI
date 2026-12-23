@@ -2,6 +2,7 @@
 
 # PaymentProductsInnerBasePrice
 
+The price of one unit of this product before discounts.
 
 ## Properties
 
@@ -9,6 +10,8 @@
 |------------ | ------------- | ------------- | -------------|
 |**amount** | **Float** |  |  [optional] |
 |**currency** | **String** |  |  [optional] |
+|**baseCurrency** | **String** |  |  [optional] |
+|**baseCurrencyAmount** | **Float** |  |  [optional] |
 
 
 

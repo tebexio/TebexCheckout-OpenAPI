@@ -7,7 +7,7 @@
 | **last\_name** | **String** |  | [optional] [default to null] |
 | **email** | **String** |  | [optional] [default to null] |
 | **ip** | **String** |  | [optional] [default to null] |
-| **username** | **String** |  | [optional] [default to null] |
+| **username** | [**PaymentUsername**](PaymentUsername.md) |  | [optional] [default to null] |
 | **marketing\_consent** | **Boolean** |  | [optional] [default to null] |
 | **country** | **String** |  | [optional] [default to null] |
 | **postal\_code** | **String** |  | [optional] [default to null] |

@@ -18,8 +18,8 @@
 | **deliverableTypes** | **List** |  | [optional] [default to null] |
 | **downloadLink** | **String** |  | [optional] [default to null] |
 | **hasSellerProtection** | **Boolean** |  | [optional] [default to null] |
-| **itemType** | **String** |  | [optional] [default to null] |
-| **revenue\_share** | **List** |  | [optional] [default to null] |
+| **itemType** | [**BasketRow_meta_itemType**](BasketRow_meta_itemType.md) |  | [optional] [default to null] |
+| **revenue\_share** | [**List**](BasketRow_meta_revenue_share_inner.md) |  | [optional] [default to null] |
 | **image** | **String** |  | [optional] [default to null] |
 | **realprice** | **Float** |  | [optional] [default to null] |
 
