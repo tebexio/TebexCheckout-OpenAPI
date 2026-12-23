@@ -20,7 +20,7 @@ addPackage($ident, $add_package_request): \TebexCheckout\Model\Basket
 
 Add a package to the basket
 
-This adds a package (an object describing the product) to the basket `{ident}`. Each request adds exactly **one** package.  A basket can hold both one-time (`single`) and `subscription` packages. To build a mixed basket, call this endpoint once per package against the same basket, for example one request with the one-time package and a second request with the subscription package. Two packages cannot be sent in the same request.  For a subscription, set `package.type` to `subscription` and provide `package.expiry_period` and `package.expiry_length`. When the basket is paid, each subscription package creates its own recurring payment (`tbx-r-` reference). One-time packages in the same basket are charged once. By default, a basket containing a subscription can only be paid with payment methods that support recurring billing.  **This endpoint requires prior approval. Please contact your account manager.**
+This adds a package (an object describing the product) to the basket `{ident}`. Each request adds exactly **one** package.  A basket can hold both one-time (`single`) and `subscription` packages. To build a mixed basket, call this endpoint once per package against the same basket, for example one request with the one-time package and a second request with the subscription package. Two packages cannot be sent in the same request.  For a subscription, set `package.type` to `subscription` and provide `package.expiry_period` and `package.expiry_length`. When the basket is paid, each subscription package creates its own recurring payment (`tbx-r-` reference). One-time packages in the same basket are charged once. By default, a basket containing a subscription can only be paid with payment methods that support recurring billing.  On projects that identify customers, each package needs a username: send `targetUsername`, or set `username` on the basket first. Otherwise the request returns `400` \"Username not provided\". The basket's `username` is still required before the customer can pay.  **This endpoint requires prior approval. Please contact your account manager.**
 
 ### Example
 
@@ -70,7 +70,7 @@ try {
 ### HTTP request headers
 
 - **Content-Type**: `application/json`
-- **Accept**: `application/json`
+- **Accept**: `application/json`, `application/problem+json`
 
 [[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
 [[Back to Model list]](../../README.md#models)
@@ -84,7 +84,7 @@ addSaleToBasket($ident, $sale): \TebexCheckout\Model\Basket
 
 Add a sale to the basket
 
-Adds a `Sale` to the basket with `{ident}`. **Sales cannot be applied to baskets with `revenue_share` set.**
+Adds a `Sale` to the basket with `{ident}`. **Sales cannot be applied to baskets with `revenue_share` set.**  A basket has at most one sale added through the API: adding a sale replaces the one already added. Sales configured on your project still apply as well. The sale applies to every row in the basket. An `amount` discount is taken from each item and never takes an item below zero.
 
 ### Example
 
@@ -134,7 +134,7 @@ try {
 ### HTTP request headers
 
 - **Content-Type**: `application/json`
-- **Accept**: `application/json`
+- **Accept**: `application/json`, `application/problem+json`
 
 [[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
 [[Back to Model list]](../../README.md#models)
@@ -196,7 +196,7 @@ try {
 ### HTTP request headers
 
 - **Content-Type**: `application/json`
-- **Accept**: `application/json`
+- **Accept**: `application/json`, `application/problem+json`
 
 [[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
 [[Back to Model list]](../../README.md#models)
@@ -272,7 +272,7 @@ removeRowFromBasket($ident, $rows_id)
 
 Remove a row from the basket
 
-This will remove the given `{rows.id}` from the basket `{ident}`. The basket must be re-fetched after running to receive updated totals.
+This will remove the given `{rows.id}` from the basket `{ident}`. Rows for packages that require the removed package are removed too. The basket must be re-fetched after running to receive updated totals.
 
 ### Example
 
@@ -321,7 +321,7 @@ void (empty response body)
 ### HTTP request headers
 
 - **Content-Type**: Not defined
-- **Accept**: Not defined
+- **Accept**: `application/json`
 
 [[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
 [[Back to Model list]](../../README.md#models)
@@ -330,12 +330,12 @@ void (empty response body)
 ## `updateBasket()`
 
 ```php
-updateBasket($ident, $update_basket_request)
+updateBasket($ident, $update_basket_request): \TebexCheckout\Model\Basket
 ```
 
 Update a basket's details, including expiry date.
 
-This will update the customer's details on the basket. If the customer is already logged in and a new email is provided, they will be logged out.
+This will update the customer's details on the basket. Only the fields you send are changed. If the customer is already logged in and a new email is provided, they will be logged out.  The basket must belong to the authenticated project.
 
 ### Example
 
@@ -360,7 +360,8 @@ $ident = 1a-55fff4107740a1f40d844ff89607557f45bfafb3; // string | The basket ide
 $update_basket_request = new \TebexCheckout\Model\UpdateBasketRequest(); // \TebexCheckout\Model\UpdateBasketRequest | The parameters of the basket you wish to update.
 
 try {
-    $apiInstance->updateBasket($ident, $update_basket_request);
+    $result = $apiInstance->updateBasket($ident, $update_basket_request);
+    print_r($result);
 } catch (Exception $e) {
     echo 'Exception when calling BasketsApi->updateBasket: ', $e->getMessage(), PHP_EOL;
 }
@@ -375,7 +376,7 @@ try {
 
 ### Return type
 
-void (empty response body)
+[**\TebexCheckout\Model\Basket**](../Model/Basket.md)
 
 ### Authorization
 
@@ -384,7 +385,7 @@ void (empty response body)
 ### HTTP request headers
 
 - **Content-Type**: `application/json`
-- **Accept**: Not defined
+- **Accept**: `application/json`
 
 [[Back to top]](#) [[Back to API list]](../../README.md#endpoints)
 [[Back to Model list]](../../README.md#models)

@@ -4,10 +4,10 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**Type** | **string** | The type of payment, either &#x60;single&#x60; for one-time payments or &#x60;subscription&#x60;. | [optional] 
-**Qty** | **decimal** |  | [optional] 
-**RevenueShare** | **List&lt;Object&gt;** |  | [optional] 
-**Package** | [**Package**](Package.md) |  | [optional] 
+**Type** | **string** | Must be &#x60;subscription&#x60;. Any other value returns &#x60;400&#x60;. | 
+**Qty** | **decimal** | Ignored. The quantity is always 1. | [optional] 
+**RevenueShare** | [**List&lt;RevenueShare&gt;**](RevenueShare.md) | An array of payment destination objects describing how renewals should be split between multiple wallets. **Only available with pre-agreement from Tebex.** | [optional] 
+**Package** | [**Package**](Package.md) |  | 
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
 

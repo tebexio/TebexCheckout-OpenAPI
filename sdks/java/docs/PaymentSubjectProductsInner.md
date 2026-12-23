@@ -11,7 +11,7 @@
 |**name** | **String** |  |  [optional] |
 |**quantity** | **Integer** |  |  [optional] |
 |**basePrice** | [**PaymentSubjectPrice**](PaymentSubjectPrice.md) |  |  [optional] |
-|**paidPrice** | [**PaymentFeesTax**](PaymentFeesTax.md) |  |  [optional] |
+|**paidPrice** | [**PaymentSubjectProductsInnerPaidPrice**](PaymentSubjectProductsInnerPaidPrice.md) |  |  [optional] |
 |**variables** | **List&lt;Object&gt;** |  |  [optional] |
 |**expiresAt** | **OffsetDateTime** |  |  [optional] |
 |**custom** | **Object** |  |  [optional] |

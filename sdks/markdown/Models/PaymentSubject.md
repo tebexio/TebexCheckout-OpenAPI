@@ -4,7 +4,7 @@
 | Name | Type | Description | Notes |
 |------------ | ------------- | ------------- | -------------|
 | **transaction\_id** | **String** |  | [optional] [default to null] |
-| **status** | [**Payment_status**](Payment_status.md) |  | [optional] [default to null] |
+| **status** | [**PaymentSubject_status**](PaymentSubject_status.md) |  | [optional] [default to null] |
 | **payment\_sequence** | **String** |  | [optional] [default to null] |
 | **created\_at** | **Date** |  | [optional] [default to null] |
 | **price** | [**PaymentSubject_price**](PaymentSubject_price.md) |  | [optional] [default to null] |

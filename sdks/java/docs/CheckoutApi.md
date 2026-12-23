@@ -68,11 +68,13 @@ public class Example {
 ### HTTP request headers
 
  - **Content-Type**: application/json
- - **Accept**: application/json
+ - **Accept**: application/json, application/problem+json
 
 ### HTTP response details
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 | **200** | Successfully created basket. The basket will be returned with &#x60;links&#x60; containing the URLs you should direct the customer to in order to complete payment. |  -  |
-| **400** | Bad Request. See ErrorResponse. |  -  |
+| **400** | The basket was not created. An &#x60;ErrorResponse&#x60; is returned with one of these &#x60;title&#x60; values: - &#x60;Invalid request&#x60;: &#x60;basket&#x60; or &#x60;items&#x60; is missing or invalid, an item&#39;s &#x60;package.price&#x60; is missing or not a JSON number, or the &#x60;sale&#x60; is invalid. - &#x60;Invalid product provided&#x60;: an item&#39;s package failed validation (for example a missing &#x60;name&#x60;, or a &#x60;price&#x60; or &#x60;expiry_length&#x60; out of range). - &#x60;The product isn&#39;t purchasable&#x60;: for example no username was provided, the quantity is not allowed, or the &#x60;trial_days&#x60; request is invalid. - &#x60;One of the options provided is invalid&#x60; - &#x60;The revenue share is invalid&#x60; - &#x60;Duplicate package&#x60;: two items use the same &#x60;package.id&#x60;.  A &#x60;PlainErrorResponse&#x60; is returned when a &#x60;basket&#x60; field fails validation (for example an unknown &#x60;creator_code&#x60; or an invalid URL or email). |  -  |
+| **401** | The credentials are invalid. Send &#x60;Accept: application/json&#x60; to receive this as JSON. |  -  |
+| **403** | No credentials were sent (&#x60;PlainErrorResponse&#x60;), or the Checkout API is not enabled on your project (&#x60;ErrorResponse&#x60; titled &#x60;Invalid Permissions&#x60;). |  -  |
 

@@ -1,5 +1,6 @@
 # PaymentProductsInnerPaidPrice
 
+The price paid for this product. `0` for a product that started a free trial.
 
 ## Properties
 
@@ -7,6 +8,8 @@ Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **amount** | **float** |  | [optional] 
 **currency** | **str** |  | [optional] 
+**base_currency** | **str** |  | [optional] 
+**base_currency_amount** | **float** |  | [optional] 
 
 ## Example
 

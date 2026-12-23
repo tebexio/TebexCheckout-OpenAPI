@@ -4,14 +4,14 @@
     "contact" : {
       "email" : "tebex-integrations@overwolf.com"
     },
-    "description" : "The Checkout APIs are designed to allow our creators to use the Tebex Checkout flow and payment acceptance capabilities without the need to set up a Tebex-powered webstore. Using these APIs allows you to create baskets with custom products (as opposed to pre-created products on our webstore platform), and send customers directly to the checkout flow to proceed with payment options.\n\nYou must receive prior authorisation before the Checkout API is enabled on your account. Please contact customer support or your account manager to discover if you qualify to use the Checkout API before beginning integration.",
+    "description" : "The Checkout APIs are designed to allow our creators to use the Tebex Checkout flow and payment acceptance capabilities without the need to set up a Tebex-powered webstore. Using these APIs allows you to create baskets with custom products (as opposed to pre-created products on our webstore platform), and send customers directly to the checkout flow to proceed with payment options.\n\nYou must receive prior authorisation before the Checkout API is enabled on your account. Please contact customer support or your account manager to discover if you qualify to use the Checkout API before beginning integration.\n\n### Authentication\nUse HTTP Basic authentication with your project ID as the username and your Checkout API key as the password. Send `Accept: application/json` with every request. Without it, errors that return a `PlainErrorResponse` are returned as HTML pages or redirects instead of JSON.\n\n### Errors\nMost errors are returned as an `ErrorResponse` (`application/problem+json`). Some validation, lock and not-found errors are returned as a plain JSON object with a `message` or `error` string instead (`PlainErrorResponse`).\n\n### Usernames\nProjects that identify their customers (for example game server stores) must provide a `username` for each basket: the customer's user ID on that platform. Standalone projects can leave it out.",
     "license" : {
       "name" : "MIT",
       "url" : "https://opensource.org/license/mit"
     },
     "termsOfService" : "https://tebex.io/terms-creator-agreement",
     "title" : "Tebex Checkout API",
-    "version" : "1.2.0"
+    "version" : "1.3.0"
   },
   "servers" : [ {
     "url" : "https://checkout.tebex.io/api"
@@ -61,17 +61,37 @@
                 }
               }
             },
-            "description" : "Successful response returns the basket.\n\nThe `links.payment` property is only returned if the basket has been paid for, and a payment exist with the **complete**/**refund**/**chargeback** status.\n\nThe `links.checkout` property is only returned if the basket has not been paid, and is the URL to send the customer to in order to complete payment."
+            "description" : "Successful response returns the basket.\n\nThe `links.payment` property is only returned when the basket has a payment with a final status such as **Complete**, **Refund** or **Chargeback**. A payment that is still pending or processing, or whose refund is still pending (`Refund Pending`), does not count.\n\nThe `links.checkout` property is returned otherwise, and is the URL to send the customer to in order to complete payment."
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "example" : {
+                  "message" : "Unauthenticated."
+                },
+                "schema" : {
+                  "$ref" : "#/components/schemas/PlainErrorResponse"
+                }
+              }
+            },
+            "description" : "The credentials are invalid. Send `Accept: application/json` to receive this as JSON."
           },
           "404" : {
-            "description" : "Basket not found."
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PlainErrorResponse"
+                }
+              }
+            },
+            "description" : "Not found."
           }
         },
         "summary" : "Fetch a basket by its identifier",
         "tags" : [ "Baskets" ]
       },
       "put" : {
-        "description" : "This will update the customer's details on the basket. If the customer is already logged in and a new email is provided, they will be logged out.",
+        "description" : "This will update the customer's details on the basket. Only the fields you send are changed. If the customer is already logged in and a new email is provided, they will be logged out.\n\nThe basket must belong to the authenticated project.",
         "operationId" : "updateBasket",
         "parameters" : [ {
           "description" : "The basket identifier.",
@@ -97,10 +117,47 @@
         },
         "responses" : {
           "200" : {
-            "description" : "Basket updated successfully"
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Basket"
+                }
+              }
+            },
+            "description" : "Basket updated successfully. The updated basket is returned."
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PlainErrorResponse"
+                }
+              }
+            },
+            "description" : "A field failed validation (for example an unknown `creator_code`, an invalid URL or email), or the basket is being changed by another request. Try again."
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "example" : {
+                  "message" : "Unauthenticated."
+                },
+                "schema" : {
+                  "$ref" : "#/components/schemas/PlainErrorResponse"
+                }
+              }
+            },
+            "description" : "The credentials are invalid. Send `Accept: application/json` to receive this as JSON."
           },
           "404" : {
-            "description" : "Basket not found."
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PlainErrorResponse"
+                }
+              }
+            },
+            "description" : "Basket not found, or it belongs to another project."
           }
         },
         "summary" : "Update a basket's details, including expiry date.",
@@ -109,7 +166,7 @@
     },
     "/baskets/{ident}/packages" : {
       "post" : {
-        "description" : "This adds a package (an object describing the product) to the basket `{ident}`. Each request adds exactly **one** package.\n\nA basket can hold both one-time (`single`) and `subscription` packages. To build a mixed basket, call this endpoint once per package against the same basket, for example one request with the one-time package and a second request with the subscription package. Two packages cannot be sent in the same request.\n\nFor a subscription, set `package.type` to `subscription` and provide `package.expiry_period` and `package.expiry_length`. When the basket is paid, each subscription package creates its own recurring payment (`tbx-r-` reference). One-time packages in the same basket are charged once. By default, a basket containing a subscription can only be paid with payment methods that support recurring billing.\n\n**This endpoint requires prior approval. Please contact your account manager.**",
+        "description" : "This adds a package (an object describing the product) to the basket `{ident}`. Each request adds exactly **one** package.\n\nA basket can hold both one-time (`single`) and `subscription` packages. To build a mixed basket, call this endpoint once per package against the same basket, for example one request with the one-time package and a second request with the subscription package. Two packages cannot be sent in the same request.\n\nFor a subscription, set `package.type` to `subscription` and provide `package.expiry_period` and `package.expiry_length`. When the basket is paid, each subscription package creates its own recurring payment (`tbx-r-` reference). One-time packages in the same basket are charged once. By default, a basket containing a subscription can only be paid with payment methods that support recurring billing.\n\nOn projects that identify customers, each package needs a username: send `targetUsername`, or set `username` on the basket first. Otherwise the request returns `400` \"Username not provided\". The basket's `username` is still required before the customer can pay.\n\n**This endpoint requires prior approval. Please contact your account manager.**",
         "operationId" : "addPackage",
         "parameters" : [ {
           "description" : "The basket identifier.",
@@ -144,10 +201,52 @@
             "description" : "Package is successfully added to the basket, and basket is returned."
           },
           "400" : {
-            "description" : "Improperly formatted package. See ErrorResponse."
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              },
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PlainErrorResponse"
+                }
+              }
+            },
+            "description" : "The package could not be added. The `ErrorResponse` `title` is one of:\n- `Invalid product provided`: the package failed validation (for example a missing `name`, or a `price` or `expiry_length` out of range).\n- `The product isn't purchasable`: for example no username was provided, the quantity is not allowed, or the `trial_days` request is invalid.\n- `One of the options provided is invalid`\n- `The revenue share is invalid`\n- `Duplicate package`: the basket already holds this `package.id`.\n\nA `PlainErrorResponse` is returned when the basket is being changed by another request. Try again."
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "example" : {
+                  "message" : "Unauthenticated."
+                },
+                "schema" : {
+                  "$ref" : "#/components/schemas/PlainErrorResponse"
+                }
+              }
+            },
+            "description" : "The credentials are invalid. Send `Accept: application/json` to receive this as JSON."
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description" : "The Checkout API is not enabled on your project."
           },
           "404" : {
-            "description" : "Basket not found."
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PlainErrorResponse"
+                }
+              }
+            },
+            "description" : "Not found."
           }
         },
         "summary" : "Add a package to the basket",
@@ -156,7 +255,7 @@
     },
     "/baskets/{ident}/packages/{rows.id}" : {
       "delete" : {
-        "description" : "This will remove the given `{rows.id}` from the basket `{ident}`. The basket must be re-fetched after running to receive updated totals.",
+        "description" : "This will remove the given `{rows.id}` from the basket `{ident}`. Rows for packages that require the removed package are removed too. The basket must be re-fetched after running to receive updated totals.",
         "operationId" : "removeRowFromBasket",
         "parameters" : [ {
           "description" : "The basket identifier.",
@@ -183,10 +282,30 @@
         } ],
         "responses" : {
           "204" : {
-            "description" : "Successfully deleted a row from the basket."
+            "description" : "Successfully deleted a row from the basket. The response has no body."
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "example" : {
+                  "message" : "Unauthenticated."
+                },
+                "schema" : {
+                  "$ref" : "#/components/schemas/PlainErrorResponse"
+                }
+              }
+            },
+            "description" : "The credentials are invalid. Send `Accept: application/json` to receive this as JSON."
           },
           "404" : {
-            "description" : "Row or basket not found."
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PlainErrorResponse"
+                }
+              }
+            },
+            "description" : "Not found."
           }
         },
         "summary" : "Remove a row from the basket",
@@ -195,7 +314,7 @@
     },
     "/baskets/{ident}/sales" : {
       "post" : {
-        "description" : "Adds a `Sale` to the basket with `{ident}`. **Sales cannot be applied to baskets with `revenue_share` set.**",
+        "description" : "Adds a `Sale` to the basket with `{ident}`. **Sales cannot be applied to baskets with `revenue_share` set.**\n\nA basket has at most one sale added through the API: adding a sale replaces the one already added. Sales configured on your project still apply as well. The sale applies to every row in the basket. An `amount` discount is taken from each item and never takes an item below zero.",
         "operationId" : "addSaleToBasket",
         "parameters" : [ {
           "description" : "The basket identifier.",
@@ -231,10 +350,47 @@
             "description" : "Successfully adds sale to basket."
           },
           "400" : {
-            "description" : "Bad request. Improperly formatted Sale or this basket cannot accept sales. See ErrorResponse."
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description" : "The `Sale` failed validation, or the basket has `revenue_share` set and cannot accept sales. `field_details` names the field."
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PlainErrorResponse"
+                }
+              }
+            },
+            "description" : "The credentials are invalid, or the basket belongs to another project."
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "example" : {
+                  "message" : "This action is unauthorized."
+                },
+                "schema" : {
+                  "$ref" : "#/components/schemas/PlainErrorResponse"
+                }
+              }
+            },
+            "description" : "No credentials were sent."
           },
           "404" : {
-            "description" : "Basket not found."
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PlainErrorResponse"
+                }
+              }
+            },
+            "description" : "Not found."
           }
         },
         "summary" : "Add a sale to the basket",
@@ -282,6 +438,33 @@
                       "qty" : 1
                     } ]
                   }
+                },
+                "usernameAndGift" : {
+                  "description" : "The basket `username` is the buyer and receives the first package. The second item has a `targetUsername`, so it is delivered to that user as a gift.",
+                  "summary" : "Basket for a project that identifies customers, with one package gifted to another user",
+                  "value" : {
+                    "basket" : {
+                      "email" : "example@tebex.io",
+                      "username" : "76561198012345678",
+                      "ip" : "203.0.113.10",
+                      "return_url" : "https://tebex.io",
+                      "complete_url" : "https://tebex.io"
+                    },
+                    "items" : [ {
+                      "package" : {
+                        "name" : "VIP Rank",
+                        "price" : 9.99
+                      },
+                      "qty" : 1
+                    }, {
+                      "package" : {
+                        "name" : "VIP Rank (gift)",
+                        "price" : 9.99
+                      },
+                      "qty" : 1,
+                      "targetUsername" : "76561198087654321"
+                    } ]
+                  }
                 }
               },
               "schema" : {
@@ -303,7 +486,47 @@
             "description" : "Successfully created basket. The basket will be returned with `links` containing the URLs you should direct the customer to in order to complete payment."
           },
           "400" : {
-            "description" : "Bad Request. See ErrorResponse."
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              },
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PlainErrorResponse"
+                }
+              }
+            },
+            "description" : "The basket was not created. An `ErrorResponse` is returned with one of these `title` values:\n- `Invalid request`: `basket` or `items` is missing or invalid, an item's `package.price` is missing or not a JSON number, or the `sale` is invalid.\n- `Invalid product provided`: an item's package failed validation (for example a missing `name`, or a `price` or `expiry_length` out of range).\n- `The product isn't purchasable`: for example no username was provided, the quantity is not allowed, or the `trial_days` request is invalid.\n- `One of the options provided is invalid`\n- `The revenue share is invalid`\n- `Duplicate package`: two items use the same `package.id`.\n\nA `PlainErrorResponse` is returned when a `basket` field fails validation (for example an unknown `creator_code` or an invalid URL or email)."
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "example" : {
+                  "message" : "Unauthenticated."
+                },
+                "schema" : {
+                  "$ref" : "#/components/schemas/PlainErrorResponse"
+                }
+              }
+            },
+            "description" : "The credentials are invalid. Send `Accept: application/json` to receive this as JSON."
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              },
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PlainErrorResponse"
+                }
+              }
+            },
+            "description" : "No credentials were sent (`PlainErrorResponse`), or the Checkout API is not enabled on your project (`ErrorResponse` titled `Invalid Permissions`)."
           }
         },
         "summary" : "Create a checkout request",
@@ -312,7 +535,7 @@
     },
     "/payments/{txnId}?type=txn_id" : {
       "get" : {
-        "description" : "This will fetch the given payment associated with this transaction id. Single payment transaction IDs begin with `tbx-`",
+        "description" : "This will fetch the given payment associated with this transaction id. Single payment transaction IDs begin with `tbx-`.\n\nKeep `?type=txn_id` in the URL: without it, the ID is looked up as an internal numeric ID and a `tbx-` transaction ID returns `404`. Payments that belong to another project also return `404`.",
         "operationId" : "getPaymentById",
         "parameters" : [ {
           "description" : "The payment reference to fetch.",
@@ -337,17 +560,129 @@
             },
             "description" : "Payment fetched successfully."
           },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "example" : {
+                  "message" : "Unauthenticated."
+                },
+                "schema" : {
+                  "$ref" : "#/components/schemas/PlainErrorResponse"
+                }
+              }
+            },
+            "description" : "The credentials are invalid. Send `Accept: application/json` to receive this as JSON."
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "example" : {
+                  "message" : "This action is unauthorized."
+                },
+                "schema" : {
+                  "$ref" : "#/components/schemas/PlainErrorResponse"
+                }
+              }
+            },
+            "description" : "No credentials were sent."
+          },
           "404" : {
-            "description" : "Transaction not found."
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PlainErrorResponse"
+                }
+              }
+            },
+            "description" : "Not found, or it belongs to another project."
           }
         },
         "summary" : "Fetch a payment by its transaction ID",
         "tags" : [ "Payments" ]
       }
     },
+    "/payments/{txnId}/invoice?type=txn_id" : {
+      "get" : {
+        "description" : "Returns the invoice for the payment as a PDF file. Invoices are only available for payments where the customer entered their company and tax details at checkout (Checkout for Business); other payments return `404`.",
+        "operationId" : "getPaymentInvoice",
+        "parameters" : [ {
+          "description" : "The transaction ID of the payment.",
+          "explode" : false,
+          "in" : "path",
+          "name" : "txnId",
+          "required" : true,
+          "schema" : {
+            "example" : "tbx-55fff4107740a1f40d844ff89607557f45bfafb3",
+            "type" : "string"
+          },
+          "style" : "simple"
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/pdf" : {
+                "schema" : {
+                  "format" : "binary",
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "The invoice PDF, sent as an attachment named `{txnId}.pdf`."
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PlainErrorResponse"
+                }
+              }
+            },
+            "description" : "The payment belongs to another project."
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "example" : {
+                  "message" : "Unauthenticated."
+                },
+                "schema" : {
+                  "$ref" : "#/components/schemas/PlainErrorResponse"
+                }
+              }
+            },
+            "description" : "The credentials are invalid. Send `Accept: application/json` to receive this as JSON."
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "example" : {
+                  "message" : "This action is unauthorized."
+                },
+                "schema" : {
+                  "$ref" : "#/components/schemas/PlainErrorResponse"
+                }
+              }
+            },
+            "description" : "No credentials were sent."
+          },
+          "404" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PlainErrorResponse"
+                }
+              }
+            },
+            "description" : "Payment not found, or the payment has no company and tax details to invoice."
+          }
+        },
+        "summary" : "Download the invoice for a payment",
+        "tags" : [ "Payments" ]
+      }
+    },
     "/payments/{txnId}/refund?type=txn_id" : {
       "post" : {
-        "description" : "This will refund the given payment associated with this transaction id.",
+        "description" : "This will refund the full amount of the given payment associated with this transaction id. Partial refunds are not supported. No request body is needed.\n\nMany payment methods refund asynchronously, so the returned payment usually has the status `Refund Pending` (id 21) rather than `Refund`.",
         "operationId" : "refundPaymentById",
         "parameters" : [ {
           "description" : "The payment reference to refund.",
@@ -370,13 +705,68 @@
                 }
               }
             },
-            "description" : "Payment refunded successfully. The payment details are returned."
+            "description" : "The refund was started. The payment details are returned."
           },
-          "422" : {
-            "description" : "The payment cannot be refunded. Payments can only be refunded when a payment's `status` is Completed."
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description" : "The refund could not be started with the payment provider. Contact Tebex support."
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "example" : {
+                  "message" : "Unauthenticated."
+                },
+                "schema" : {
+                  "$ref" : "#/components/schemas/PlainErrorResponse"
+                }
+              }
+            },
+            "description" : "The credentials are invalid. Send `Accept: application/json` to receive this as JSON."
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "example" : {
+                  "message" : "This action is unauthorized."
+                },
+                "schema" : {
+                  "$ref" : "#/components/schemas/PlainErrorResponse"
+                }
+              }
+            },
+            "description" : "No credentials were sent."
           },
           "404" : {
-            "description" : "Payment not found."
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PlainErrorResponse"
+                }
+              }
+            },
+            "description" : "Not found, or it belongs to another project."
+          },
+          "422" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              },
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PlainErrorResponse"
+                }
+              }
+            },
+            "description" : "The payment cannot be refunded.\n- If the payment's `status` is not `Complete`, a `PlainErrorResponse` is returned with an `error` message.\n- Otherwise an `ErrorResponse` titled `The refund could not be processed` is returned, and its `detail` gives the reason. For example: the payment is older than 6 months, it was already partially refunded, it was made before the most recent project transfer, its payment method cannot be refunded, or your Tebex wallet is missing, restricted, or does not have enough withdrawable funds."
           }
         },
         "summary" : "Refund a payment by its transaction ID",
@@ -385,7 +775,7 @@
     },
     "/recurring-payments/{reference}" : {
       "delete" : {
-        "description" : "This cancels the recurring payment for the reference provided. Recurring payment references start with `tbx-r-`",
+        "description" : "This requests cancellation of the recurring payment for the reference provided. Recurring payment references start with `tbx-r-`.\n\nThe cancellation takes effect at the next renewal: `cancellation_requested_at` is set now, and the recurring payment keeps its current status (and the customer keeps access) until then. `cancelled_at` is set when it is actually cancelled.\n\nA recurring payment that is not active (for example `Paused`, `Pending`, `Expired` or `Cancelled`) is returned unchanged with `200`.",
         "operationId" : "cancelRecurringPayment",
         "parameters" : [ {
           "description" : "The recurring payment reference to cancel.",
@@ -408,10 +798,43 @@
                 }
               }
             },
-            "description" : "Recurring payment cancelled successfully."
+            "description" : "Cancellation requested. The `RecurringPayment` is returned."
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "example" : {
+                  "message" : "Unauthenticated."
+                },
+                "schema" : {
+                  "$ref" : "#/components/schemas/PlainErrorResponse"
+                }
+              }
+            },
+            "description" : "The credentials are invalid. Send `Accept: application/json` to receive this as JSON."
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "example" : {
+                  "message" : "This action is unauthorized."
+                },
+                "schema" : {
+                  "$ref" : "#/components/schemas/PlainErrorResponse"
+                }
+              }
+            },
+            "description" : "No credentials were sent."
           },
           "404" : {
-            "description" : "Recurring payment not found."
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PlainErrorResponse"
+                }
+              }
+            },
+            "description" : "Not found, or it belongs to another project."
           }
         },
         "summary" : "Cancel a recurring payment",
@@ -442,15 +865,48 @@
             },
             "description" : "Successfully fetched recurring payment."
           },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "example" : {
+                  "message" : "Unauthenticated."
+                },
+                "schema" : {
+                  "$ref" : "#/components/schemas/PlainErrorResponse"
+                }
+              }
+            },
+            "description" : "The credentials are invalid. Send `Accept: application/json` to receive this as JSON."
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "example" : {
+                  "message" : "This action is unauthorized."
+                },
+                "schema" : {
+                  "$ref" : "#/components/schemas/PlainErrorResponse"
+                }
+              }
+            },
+            "description" : "No credentials were sent."
+          },
           "404" : {
-            "description" : "Recurring payment not found."
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PlainErrorResponse"
+                }
+              }
+            },
+            "description" : "Not found, or it belongs to another project."
           }
         },
         "summary" : "Fetch a recurring payment (subscription) by its reference",
         "tags" : [ "Recurring Payments" ]
       },
       "put" : {
-        "description" : "If the new subscription amount is higher than the existing amount, a pro-rata charge will be made to cover the cost of the new price up until the next billing date. \n\n### Scheduling an upgrade\nProvide `\"immediate\": false` to schedule the price change for the next renewal interval instead of applying it now. No charge is made at the time of the request:\n- The recurring payment's `status.description` becomes `Pending Upgrade`, and `amount` continues to show the current (pre-upgrade) price.\n- At the next renewal the customer is charged the new price, the status returns to `Active`, and `amount` shows the new price.\n\nThings to be aware of:\n- To change a pending upgrade, send another request with `\"immediate\": false` and the updated information.\n- Pausing a recurring payment does not cancel a pending upgrade.\n- To cancel a pending upgrade, send an `\"immediate\": true` update containing the currently active (pre-upgrade) subscription information. This restores the `Active` status and no additional charge is made.\n- A recurring payment that is cancelled, expired, or otherwise not active cannot be updated and returns `400`.\n\n**This endpoint requires prior approval - please contact your account manager.**",
+        "description" : "If the new subscription amount is higher than the existing amount, a pro-rata charge will be made to cover the cost of the new price up until the next billing date.\n\n### Scheduling an upgrade\nProvide `\"immediate\": false` to schedule the price change for the next renewal interval instead of applying it now. No charge is made at the time of the request:\n- The recurring payment's `status.description` becomes `Pending Upgrade`, and `amount` continues to show the current (pre-upgrade) price.\n- At the next renewal the customer is charged the new price, the status returns to `Active`, and `amount` shows the new price.\n\nThings to be aware of:\n- `\"immediate\": false` only schedules price increases. Scheduling a price decrease is not supported; apply it with `\"immediate\": true` instead.\n- To change a pending upgrade, send another request with `\"immediate\": false` and the updated information.\n- Pausing a recurring payment does not cancel a pending upgrade.\n- To cancel a pending upgrade, send an `\"immediate\": true` update containing the currently active (pre-upgrade) subscription information, without `package.id`. This restores the `Active` status and no additional charge is made.\n- `\"immediate\": false` returns `400` for a recurring payment that is cancelled, expired or paused, or that has a pending billing frequency change.\n- A subscription that is still in its free trial, or that has an overdue payment, cannot be changed and returns `400`.\n\n### Changing the billing frequency\nSending a `package.expiry_period` and `package.expiry_length` that differ from the current `interval` changes the billing frequency. The new price and frequency apply from the next renewal, and no charge is made now; `immediate` is ignored. Frequency changes return `400` while the recurring payment is cancelled, expired, overdue, paused, in a free trial, or has a pending upgrade or downgrade. While a frequency change is pending, an `\"immediate\": true` change makes no pro-rata charge.\n\n**This endpoint requires prior approval - please contact your account manager.**",
         "operationId" : "updateSubscription",
         "parameters" : [ {
           "description" : "The recurring payment reference to fetch.",
@@ -485,10 +941,52 @@
             "description" : "Successfully updated subscription. The updated `RecurringPayment` is returned."
           },
           "400" : {
-            "description" : "Bad Request. Also returned when the recurring payment is cancelled, expired, or otherwise cannot be updated."
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description" : "The subscription was not changed. Common `detail` values include:\n- the subscription is still in its free trial, or has an overdue payment;\n- `This subscription is already on this package.`;\n- the package failed validation (`Invalid product provided`), or `package.regional_currency_code` is not a known currency;\n- the status does not allow scheduling a package change (`immediate: false`) or a frequency change;\n- `A package id is required to schedule a downgrade`: `immediate: false` was sent with a price that is not higher than the current one;\n- the new price could not be charged to the customer's payment method;\n- another change to this subscription is in progress. Try again later."
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "example" : {
+                  "message" : "Unauthenticated."
+                },
+                "schema" : {
+                  "$ref" : "#/components/schemas/PlainErrorResponse"
+                }
+              }
+            },
+            "description" : "The credentials are invalid. Send `Accept: application/json` to receive this as JSON."
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              },
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PlainErrorResponse"
+                }
+              }
+            },
+            "description" : "No credentials were sent (`PlainErrorResponse`), or the Checkout API is not enabled on your project (`ErrorResponse` titled `Invalid Permissions`)."
           },
           "404" : {
-            "description" : "Recurring payment not found."
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PlainErrorResponse"
+                }
+              }
+            },
+            "description" : "Not found, or it belongs to another project."
           }
         },
         "summary" : "Update a subscription with a new product / amount to pay - replacing the existing product",
@@ -530,11 +1028,61 @@
             },
             "description" : "Successfully paused or reactivated a payment. The `RecurringPayment` is returned."
           },
-          "422" : {
-            "description" : "Unprocessible Entity. An invalid status was provided or the recurring payment cannot be processed. See ErrorResponse."
+          "400" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description" : "The recurring payment is already in the requested state (already active or already paused), or another change to it is in progress."
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "example" : {
+                  "message" : "Unauthenticated."
+                },
+                "schema" : {
+                  "$ref" : "#/components/schemas/PlainErrorResponse"
+                }
+              }
+            },
+            "description" : "The credentials are invalid. Send `Accept: application/json` to receive this as JSON."
+          },
+          "403" : {
+            "content" : {
+              "application/json" : {
+                "example" : {
+                  "message" : "This action is unauthorized."
+                },
+                "schema" : {
+                  "$ref" : "#/components/schemas/PlainErrorResponse"
+                }
+              }
+            },
+            "description" : "No credentials were sent."
           },
           "404" : {
-            "description" : "Recurring payment not found."
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PlainErrorResponse"
+                }
+              }
+            },
+            "description" : "Not found, or it belongs to another project."
+          },
+          "422" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PlainErrorResponse"
+                }
+              }
+            },
+            "description" : "The request failed validation, for example `status` is not `Paused` or `Active`, or `paused_until` is not a date after today. `errors` lists the invalid fields."
           }
         },
         "summary" : "Pause or reactivate a recurring payment",
@@ -565,6 +1113,39 @@
               }
             },
             "description" : "Basket created successfully"
+          },
+          "400" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PlainErrorResponse"
+                }
+              }
+            },
+            "description" : "A field failed validation (for example an unknown `creator_code`, an invalid URL or email, or an `expires_at` in the past), or the request was sent without credentials (`Account not found`)."
+          },
+          "401" : {
+            "content" : {
+              "application/json" : {
+                "example" : {
+                  "message" : "Unauthenticated."
+                },
+                "schema" : {
+                  "$ref" : "#/components/schemas/PlainErrorResponse"
+                }
+              }
+            },
+            "description" : "The credentials are invalid. Send `Accept: application/json` to receive this as JSON."
+          },
+          "403" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description" : "The Checkout API is not enabled on your project."
           }
         },
         "summary" : "Create a basket that can be used to pay for items",
@@ -573,27 +1154,91 @@
     }
   },
   "components" : {
-    "requestBodies" : {
-      "Basket" : {
+    "responses" : {
+      "Unauthorized" : {
         "content" : {
           "application/json" : {
+            "example" : {
+              "message" : "Unauthenticated."
+            },
             "schema" : {
-              "$ref" : "#/components/schemas/Basket"
+              "$ref" : "#/components/schemas/PlainErrorResponse"
             }
           }
         },
-        "description" : "A basket with items to be purchased"
+        "description" : "The credentials are invalid. Send `Accept: application/json` to receive this as JSON."
+      },
+      "Forbidden" : {
+        "content" : {
+          "application/problem+json" : {
+            "schema" : {
+              "$ref" : "#/components/schemas/ErrorResponse"
+            }
+          },
+          "application/json" : {
+            "schema" : {
+              "$ref" : "#/components/schemas/PlainErrorResponse"
+            }
+          }
+        },
+        "description" : "No credentials were sent (`PlainErrorResponse`), or the Checkout API is not enabled on your project (`ErrorResponse` titled `Invalid Permissions`)."
+      },
+      "ForbiddenNoCredentials" : {
+        "content" : {
+          "application/json" : {
+            "example" : {
+              "message" : "This action is unauthorized."
+            },
+            "schema" : {
+              "$ref" : "#/components/schemas/PlainErrorResponse"
+            }
+          }
+        },
+        "description" : "No credentials were sent."
+      },
+      "ForbiddenNotEnabled" : {
+        "content" : {
+          "application/problem+json" : {
+            "schema" : {
+              "$ref" : "#/components/schemas/ErrorResponse"
+            }
+          }
+        },
+        "description" : "The Checkout API is not enabled on your project."
+      },
+      "NotFound" : {
+        "content" : {
+          "application/json" : {
+            "schema" : {
+              "$ref" : "#/components/schemas/PlainErrorResponse"
+            }
+          }
+        },
+        "description" : "Not found."
+      },
+      "NotFoundOrOtherProject" : {
+        "content" : {
+          "application/json" : {
+            "schema" : {
+              "$ref" : "#/components/schemas/PlainErrorResponse"
+            }
+          }
+        },
+        "description" : "Not found, or it belongs to another project."
       }
     },
     "schemas" : {
       "ErrorResponse" : {
+        "description" : "An RFC 9457 problem details object, returned with the `application/problem+json` content type.",
         "properties" : {
           "type" : {
-            "description" : "A URI reference [RFC3986] that identifies the problem type.  This specification encourages that, when dereferenced, it provide human-readable documentation for the problem type (e.g., using HTML [W3C.REC-html5-20141028]).  When this member is not present, its value is assumed to be \"about:blank\"."
+            "description" : "A URI reference that identifies the problem type. Currently always `about:blank`.",
+            "example" : "about:blank",
+            "type" : "string"
           },
           "title" : {
-            "description" : "A short, human-readable summary of the problem type.  It SHOULD NOT change from occurrence to occurrence of the problem, except for purposes of localization",
-            "example" : "Bad Request",
+            "description" : "A short, human-readable summary of the problem type.",
+            "example" : "Invalid product provided",
             "type" : "string"
           },
           "status" : {
@@ -602,14 +1247,48 @@
             "type" : "integer"
           },
           "detail" : {
-            "description" : "A human-readable explanation specific to this occurrence of the problem.",
-            "example" : "Parameter 'first_name' is required.",
+            "description" : "A human-readable explanation specific to this occurrence of the problem. For validation errors it is `The given data was invalid.` and the fields are listed in `field_details`.",
+            "example" : "The given data was invalid.",
             "type" : "string"
           },
-          "instance" : {
-            "description" : "A URI reference that identifies the specific occurrence of the problem. It may or may not yield further information if dereferenced",
-            "example" : "/path/to/ref",
+          "error_code" : {
+            "description" : "A machine-readable error code, such as `CLIENT_VALIDATION_FAILURE` or `CLIENT_UNAUTHORIZED`. Can be empty.",
+            "example" : "CLIENT_VALIDATION_FAILURE",
             "type" : "string"
+          },
+          "field_details" : {
+            "description" : "The fields that caused the error, keyed by field name, usually with a list of messages for each. An empty array when the error is not about specific fields.",
+            "example" : {
+              "name" : [ "The name field is required." ]
+            }
+          },
+          "meta" : {
+            "description" : "Additional information about the error. Usually an empty array.",
+            "example" : [ ]
+          }
+        },
+        "type" : "object"
+      },
+      "PlainErrorResponse" : {
+        "description" : "A plain JSON error. Depending on the endpoint it has a `message` or an `error` string; the `message` can be empty, for example on `404`. Validation errors (`422`) also list the invalid fields in `errors`.",
+        "properties" : {
+          "message" : {
+            "example" : "Unauthenticated.",
+            "type" : "string"
+          },
+          "error" : {
+            "example" : "You can only refund payments that have a status of completed.",
+            "type" : "string"
+          },
+          "errors" : {
+            "additionalProperties" : {
+              "items" : {
+                "type" : "string"
+              },
+              "type" : "array"
+            },
+            "description" : "The invalid fields, each with a list of messages.",
+            "type" : "object"
           }
         },
         "type" : "object"
@@ -621,11 +1300,36 @@
             "$ref" : "#/components/schemas/Package"
           },
           "qty" : {
-            "description" : "The quantity of `package` to add to the basket. This must be provided alongside `package`, not inside it - a `qty` nested within the package object is silently ignored and the item is added with a quantity of 1.",
+            "default" : 1,
+            "description" : "The quantity of `package` to add to the basket. This must be provided alongside `package`, not inside it - a `qty` nested within the package object is silently ignored and the item is added with a quantity of 1. Quantities above 1 are only allowed on standalone projects.",
             "example" : 2,
+            "maximum" : 50,
+            "minimum" : 1,
             "type" : "integer"
+          },
+          "type" : {
+            "default" : "single",
+            "description" : "The type of payment for this item, either `single` for one-time payments or `subscription`. Only used when `package.type` is not set; `package.type` takes precedence. Defaults to `single`.",
+            "enum" : [ "single", "subscription" ],
+            "example" : "single",
+            "type" : "string"
+          },
+          "targetUsername" : {
+            "description" : "The user ID of the customer who receives this item. Defaults to the basket's `username`. A value different from the basket's `username` makes this item a gift, and it is returned on the row as `gift_username_id`.",
+            "example" : "76561198087654321",
+            "maxLength" : 42,
+            "nullable" : true,
+            "type" : "string"
+          },
+          "revenue_share" : {
+            "description" : "An array of payment destination objects describing how the purchase of this item should be split between multiple wallets. **Only available with pre-agreement from Tebex.** A basket with `revenue_share` cannot have a `sale`.",
+            "items" : {
+              "$ref" : "#/components/schemas/RevenueShare"
+            },
+            "type" : "array"
           }
         },
+        "required" : [ "package" ],
         "type" : "object"
       },
       "GiftCard" : {
@@ -637,13 +1341,70 @@
       "Coupon" : {
         "type" : "object"
       },
+      "BasketGiftCard" : {
+        "description" : "A gift card applied to the basket.",
+        "properties" : {
+          "id" : {
+            "type" : "integer"
+          },
+          "basket" : {
+            "description" : "Numeric basket ID",
+            "type" : "integer"
+          },
+          "giftcard_id" : {
+            "type" : "integer"
+          },
+          "giftcard" : {
+            "description" : "The gift card number.",
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "deduction" : {
+            "description" : "The amount deducted from the basket by this gift card.",
+            "format" : "float",
+            "type" : "number"
+          },
+          "last_consideration" : {
+            "nullable" : true,
+            "type" : "object"
+          }
+        },
+        "type" : "object"
+      },
+      "BasketCoupon" : {
+        "description" : "A coupon applied to the basket.",
+        "properties" : {
+          "id" : {
+            "type" : "integer"
+          },
+          "basket" : {
+            "description" : "Numeric basket ID",
+            "type" : "integer"
+          },
+          "coupon" : {
+            "description" : "The coupon ID.",
+            "type" : "integer"
+          },
+          "meta" : {
+            "$ref" : "#/components/schemas/BasketCoupon_meta"
+          },
+          "related_coupon" : {
+            "additionalProperties" : true,
+            "description" : "The coupon's settings, such as its `code`.",
+            "type" : "object"
+          }
+        },
+        "type" : "object"
+      },
       "Basket" : {
+        "description" : "A basket. Responses can also contain fields used only by the Tebex checkout page; they are not part of the API and can change without notice.",
         "properties" : {
           "ident" : {
             "example" : "1a-55fff4107740a1f40d844ff89607557f45bfafb3",
             "type" : "string"
           },
           "expire" : {
+            "description" : "The date and time (UTC, `YYYY-MM-DD HH:MM:SS`) after which the basket can no longer be used to checkout.",
             "example" : "2022-10-25 15:15:40",
             "type" : "string"
           },
@@ -656,10 +1417,12 @@
             "$ref" : "#/components/schemas/PriceDetails"
           },
           "isPaymentMethodUpdate" : {
+            "description" : "Whether this basket was created to update a subscription's payment method.",
             "example" : false,
             "type" : "boolean"
           },
           "returnUrl" : {
+            "description" : "Only set on baskets that update a subscription's payment method. The `return_url` you send is not returned here; see `cancel_url`.",
             "nullable" : true,
             "type" : "string",
             "example" : null
@@ -669,10 +1432,12 @@
             "type" : "boolean"
           },
           "tax" : {
-            "format" : "int32",
+            "description" : "Legacy field, always `0`. Use `priceDetails.tax`.",
+            "example" : 0,
             "type" : "number"
           },
           "username" : {
+            "description" : "The `username` set on the basket.",
             "nullable" : true,
             "type" : "string",
             "example" : null
@@ -682,20 +1447,22 @@
             "type" : "boolean"
           },
           "discounts" : {
+            "description" : "Legacy field, always `null`. Applied coupons and creator codes are listed in `priceDetails.discounts`.",
             "items" : {
               "$ref" : "#/components/schemas/Discount"
             },
+            "nullable" : true,
             "type" : "array"
           },
           "coupons" : {
             "items" : {
-              "$ref" : "#/components/schemas/Coupon"
+              "$ref" : "#/components/schemas/BasketCoupon"
             },
             "type" : "array"
           },
           "giftcards" : {
             "items" : {
-              "$ref" : "#/components/schemas/GiftCard"
+              "$ref" : "#/components/schemas/BasketGiftCard"
             },
             "type" : "array"
           },
@@ -715,15 +1482,14 @@
             "type" : "string"
           },
           "creator_code" : {
-            "description" : "The creator code is used to share a percentage of the payment with another party. See more about creator codes at https://docs.tebex.io/creators/tebex-control-panel/engagement/creator-codes",
+            "description" : "The creator code applied to the basket, or an empty string. The creator code is used to share a percentage of the payment with another party. See more about creator codes at https://docs.tebex.io/creators/tebex-control-panel/engagement/creator-codes",
             "type" : "string"
           },
           "roundup" : {
-            "example" : false,
-            "nullable" : true,
-            "type" : "boolean"
+            "$ref" : "#/components/schemas/Basket_roundup"
           },
           "cancel_url" : {
+            "description" : "Where the customer is sent when they leave checkout without paying. This is the `cancel_url` you sent. On standalone projects it falls back to `return_url` and then to `https://www.tebex.io/`; on other projects it falls back to your store's basket page.",
             "example" : "https://tebex.io",
             "type" : "string"
           },
@@ -739,23 +1505,142 @@
           "recurring_items" : {
             "description" : "The subscription rows in this basket. A basket may contain more than one subscription, alongside one-time rows.",
             "items" : {
-              "type" : "object"
+              "$ref" : "#/components/schemas/BasketRow"
             },
             "type" : "array"
           },
           "payment" : {
-            "$ref" : "#/components/schemas/Payment"
+            "$ref" : "#/components/schemas/BasketPayment"
           },
           "custom" : {
+            "description" : "The custom data stored on the basket. This is usually an object; an empty object can be returned as an empty array.",
             "example" : {
               "foo" : "bar",
               "ref" : 1234
             },
-            "nullable" : true,
-            "type" : "object"
+            "nullable" : true
           },
           "links" : {
             "$ref" : "#/components/schemas/BasketLinks"
+          },
+          "company_details" : {
+            "$ref" : "#/components/schemas/CompanyDetails"
+          }
+        },
+        "type" : "object"
+      },
+      "BasketPayment" : {
+        "description" : "A summary of the basket's latest payment, or `null` when there is none to report. It has one of two shapes:\n- When the basket is complete: the payment summary (`txnId`, `date`, `amount`, `status` and so on).\n- When the latest payment attempt was declined: only `txnId` and `reason`.\n\nUse `GET /payments/{txnId}?type=txn_id` to fetch the full `Payment`.",
+        "nullable" : true,
+        "properties" : {
+          "txnId" : {
+            "description" : "The transaction ID of the payment.",
+            "example" : "tbx-26929122a56954-0e15be",
+            "nullable" : true,
+            "type" : "string"
+          },
+          "date" : {
+            "description" : "When the payment was made (UTC, `YYYY-MM-DD HH:MM:SS`).",
+            "example" : "2022-10-19 15:49:15",
+            "nullable" : true,
+            "type" : "string"
+          },
+          "email" : {
+            "nullable" : true,
+            "type" : "string"
+          },
+          "name" : {
+            "nullable" : true,
+            "type" : "string"
+          },
+          "currency" : {
+            "example" : "USD",
+            "nullable" : true,
+            "type" : "string"
+          },
+          "country" : {
+            "example" : "US",
+            "nullable" : true,
+            "type" : "string"
+          },
+          "amount" : {
+            "description" : "The amount charged at checkout, in `checkoutCurrency`.",
+            "example" : 5.35,
+            "format" : "float",
+            "nullable" : true,
+            "type" : "number"
+          },
+          "checkoutCurrency" : {
+            "example" : "USD",
+            "nullable" : true,
+            "type" : "string"
+          },
+          "completeUrl" : {
+            "nullable" : true,
+            "type" : "string"
+          },
+          "status" : {
+            "description" : "`complete` when the payment's status is `Complete`, otherwise `pending` (including refunded and charged-back payments).",
+            "enum" : [ "complete", "pending" ],
+            "type" : "string"
+          },
+          "paymentMethodName" : {
+            "description" : "The identifier of the payment method used.",
+            "nullable" : true,
+            "type" : "string"
+          },
+          "paidByVerifiedCustomer" : {
+            "type" : "boolean"
+          },
+          "paymentCompleteMessage" : {
+            "description" : "Your project's payment complete message, if one is set.",
+            "nullable" : true,
+            "type" : "string"
+          },
+          "recurringPayments" : {
+            "description" : "Only present when the basket contains a subscription. One entry per recurring payment created by this payment.",
+            "items" : {
+              "$ref" : "#/components/schemas/BasketPayment_recurringPayments_inner"
+            },
+            "type" : "array"
+          },
+          "reason" : {
+            "description" : "Only present when the latest payment attempt was declined. The decline reason code.",
+            "nullable" : true,
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "CompanyDetails" : {
+        "description" : "The company details the customer entered at checkout (Checkout for Business). Only present when the customer entered them.",
+        "properties" : {
+          "name" : {
+            "nullable" : true,
+            "type" : "string"
+          },
+          "street" : {
+            "nullable" : true,
+            "type" : "string"
+          },
+          "town" : {
+            "nullable" : true,
+            "type" : "string"
+          },
+          "county" : {
+            "nullable" : true,
+            "type" : "string"
+          },
+          "postcode" : {
+            "nullable" : true,
+            "type" : "string"
+          },
+          "country" : {
+            "type" : "string"
+          },
+          "tax_number" : {
+            "nullable" : true,
+            "type" : "string"
           }
         },
         "type" : "object"
@@ -765,29 +1650,35 @@
           "name" : {
             "description" : "The name of the item being purchased. This should be user-friendly as it is shown to the customer on checkout and receipts.",
             "example" : "1000 Gold",
+            "maxLength" : 200,
+            "minLength" : 1,
             "type" : "string"
           },
           "price" : {
-            "description" : "A float (decimal describing the price of the package in your account currency)",
+            "description" : "A float (decimal describing the price of the package in your account currency). Send it as a JSON number, not a string.",
             "example" : 1.27,
             "format" : "float",
+            "maximum" : 50000,
+            "minimum" : 0,
             "type" : "number"
           },
           "type" : {
-            "description" : "Either `single` for a one-time payment or `subscription` for a recurring payment. When omitted, the request-level `type` is used (default `single`). A basket can contain both types; add each package as a separate item.",
+            "description" : "Either `single` for a one-time payment or `subscription` for a recurring payment. When omitted, the item-level `type` is used (default `single`). A basket can contain both types; add each package as a separate item.",
             "enum" : [ "single", "subscription" ],
             "example" : "subscription",
             "type" : "string"
           },
           "expiry_period" : {
-            "description" : "The renewal period of this item. Required together with `expiry_length` when `type` is `subscription`; without a valid value the item is charged once and no recurring payment is created.",
-            "enum" : [ "day", "month", "year" ],
+            "description" : "The renewal period of this item. Required together with `expiry_length` when `type` is `subscription`; if they are left out, the item is charged once and no recurring payment is created. On `PUT /recurring-payments/{reference}` any other value returns `400`.",
+            "enum" : [ "day", "week", "month", "year" ],
             "example" : "month",
             "type" : "string"
           },
           "expiry_length" : {
-            "description" : "An integer representing the number of `expiry_periods` that make up the renewal period. Required when `type` is `subscription`; without it the item is charged once and no recurring payment is created.",
+            "description" : "An integer representing the number of `expiry_periods` that make up the renewal period. Required when `type` is `subscription`; if it is left out, the item is charged once and no recurring payment is created.",
             "example" : 3,
+            "maximum" : 1000,
+            "minimum" : 1,
             "type" : "integer"
           },
           "custom" : {
@@ -796,8 +1687,24 @@
               "foo" : "bar"
             },
             "type" : "object"
+          },
+          "id" : {
+            "description" : "The ID of a package in your Tebex project.\n- On `POST /checkout` and `POST /baskets/{ident}/packages` it is only used together with `trial_days`, and ignored otherwise. A basket can hold each `id` once; adding it again returns `400` \"Duplicate package\".\n- On `PUT /recurring-payments/{reference}` it becomes the subscription's package. Sending the subscription's current package `id` returns `400`, so leave it out unless you are moving the subscription to another Tebex package.",
+            "example" : 6123456,
+            "type" : "integer"
+          },
+          "trial_days" : {
+            "description" : "Starts the subscription with the free trial configured on the Tebex package `id`. Only used on `POST /checkout` and `POST /baskets/{ident}/packages`.\n\nRequires `id` (a package in your project) and a `username` on the basket; without them the request returns `400` with the detail \"The trial request is invalid.\" When that package has a trial configured, `trial_days` must also equal its trial length in days.",
+            "example" : 7,
+            "type" : "integer"
+          },
+          "regional_currency_code" : {
+            "description" : "Only used by `PUT /recurring-payments/{reference}`. The currency `price` is given in. When it differs from the currency the subscription is billed in, the price is converted to that currency; an unknown currency then returns `400`.",
+            "example" : "EUR",
+            "type" : "string"
           }
         },
+        "required" : [ "name", "price" ],
         "type" : "object"
       },
       "BasketRow" : {
@@ -812,15 +1719,16 @@
             "type" : "integer"
           },
           "package" : {
-            "description" : "Package ID associated with this item",
+            "description" : "The Tebex package ID associated with this item. `null` unless the item was added with `trial_days`.",
             "nullable" : true,
             "type" : "integer",
             "example" : null
           },
           "override" : {
-            "description" : "Package ID associated with this item",
+            "description" : "An override price for this item. `0` when there is none.",
             "example" : 0,
-            "type" : "integer"
+            "format" : "float",
+            "type" : "number"
           },
           "quantity" : {
             "example" : 2,
@@ -837,8 +1745,9 @@
             "type" : "number"
           },
           "gift_username_id" : {
+            "description" : "The `targetUsername` of a gifted item, or `null` when the item is for the basket's `username`.",
             "nullable" : true,
-            "type" : "integer",
+            "type" : "string",
             "example" : null
           },
           "options" : {
@@ -850,13 +1759,19 @@
             "example" : false,
             "type" : "boolean"
           },
+          "is_recurring" : {
+            "description" : "The same as `recurring`.",
+            "example" : false,
+            "type" : "boolean"
+          },
           "recurring_period" : {
+            "description" : "The renewal period of a subscription row in words.",
+            "example" : "1 month",
             "nullable" : true,
-            "type" : "string",
-            "example" : null
+            "type" : "string"
           },
           "recurring_next_payment_date" : {
-            "format" : "date-time",
+            "description" : "Only set on baskets that update a subscription's payment method. Formatted as `DD/MM/YYYY`.",
             "nullable" : true,
             "type" : "string",
             "example" : null
@@ -865,8 +1780,8 @@
             "$ref" : "#/components/schemas/BasketRow_meta"
           },
           "custom" : {
+            "description" : "The custom data stored on this row.",
             "nullable" : true,
-            "type" : "object",
             "example" : null
           },
           "image_url" : {
@@ -909,9 +1824,11 @@
         "type" : "object"
       },
       "RevenueShare" : {
+        "description" : "A payment destination. The `amount` values of all destinations for an item must not add up to more than the package price, and their `gateway_fee_percent` values must not add up to more than 100.",
         "nullable" : true,
         "properties" : {
           "wallet_ref" : {
+            "description" : "A valid Tebex wallet reference.",
             "example" : "centralised_404244_127",
             "type" : "string"
           },
@@ -919,26 +1836,31 @@
             "description" : "A float (decimal) value representing the amount of this payment in your account currency that is credited to the `wallet_ref`",
             "example" : 0.5,
             "format" : "float",
+            "minimum" : 0.01,
             "type" : "number"
           },
           "gateway_fee_percent" : {
             "description" : "A float (decimal) value representing the percentage of the gateway fee that should be dedicated from this wallet’s revenue share. This optional value can be anywhere between 0 - 100.",
             "example" : 50.0,
             "format" : "float",
+            "maximum" : 100,
+            "minimum" : 0,
             "type" : "number"
           }
         },
+        "required" : [ "amount", "wallet_ref" ],
         "type" : "object"
       },
       "BasketLinks" : {
+        "description" : "Exactly one of `payment` or `checkout` is returned.",
         "properties" : {
           "payment" : {
-            "description" : "The `links.payment` property is only returned if the basket has been paid for and a payment exists with the `complete`,`refund`, or `chargeback` status.",
-            "example" : "https://checkout.tebex.io/api/payments/tbx-12345",
+            "description" : "The `links.payment` property is only returned when the basket has a payment with a final status such as `Complete`, `Refund` or `Chargeback` (not `Pending`, payment processing or `Refund Pending`). It is the API URL of that payment.",
+            "example" : "https://checkout.tebex.io/api/payments/tbx-12345?type=txn_id",
             "type" : "string"
           },
           "checkout" : {
-            "description" : "The `links.checkout` property is only returned if the basket has not been paid, and is the URL to send the customer to make payment",
+            "description" : "The `links.checkout` property is returned when there is no such payment, and is the URL to send the customer to make payment. It is also returned while a refund is pending.",
             "example" : "https://checkout.tebex.io/checkout/1a-55fff4107740a1f40d844ff89607557f45bfafb3",
             "type" : "string"
           }
@@ -947,16 +1869,32 @@
       },
       "PriceDetails" : {
         "example" : {
-          "fullPrice" : 1.4,
+          "fullPrice" : 1.27,
           "subTotal" : 1.27,
           "discounts" : [ ],
           "total" : 1.4,
           "surcharges" : [ ],
-          "tax" : 0.13,
-          "balance" : 0,
+          "tax" : {
+            "name" : "VAT",
+            "taxAmount" : 0.13,
+            "taxableAmount" : 1.27,
+            "documentCode" : null,
+            "reportingTax" : null,
+            "taxPerItem" : [ {
+              "basket_item_id" : 173125385,
+              "tax" : 0.13,
+              "price" : 1.27,
+              "total" : 1.4
+            } ],
+            "taxMode" : "exclusive"
+          },
+          "balance" : 1.4,
           "sales" : [ ],
           "giftcards" : [ ],
-          "roundUp" : null
+          "recurring" : null,
+          "roundUp" : null,
+          "currencyCode" : "USD",
+          "currencySymbol" : "$"
         },
         "properties" : {
           "fullPrice" : {
@@ -968,8 +1906,9 @@
             "type" : "number"
           },
           "discounts" : {
+            "description" : "The coupons and creator code applied to the basket.",
             "items" : {
-              "type" : "object"
+              "$ref" : "#/components/schemas/PriceDetailsDiscount"
             },
             "type" : "array"
           },
@@ -977,35 +1916,147 @@
             "format" : "float",
             "type" : "number"
           },
+          "surcharges" : {
+            "description" : "Currently always empty.",
+            "items" : {
+              "type" : "object"
+            },
+            "type" : "array"
+          },
           "tax" : {
-            "format" : "float",
-            "type" : "number"
+            "$ref" : "#/components/schemas/PriceDetails_tax"
           },
           "balance" : {
             "format" : "float",
             "type" : "number"
           },
           "sales" : {
+            "description" : "The discounts applied by sales, one entry for each sale and row it applies to.",
             "items" : {
-              "$ref" : "#/components/schemas/Sale"
+              "$ref" : "#/components/schemas/PriceDetailsSale"
             },
             "type" : "array"
           },
           "giftcards" : {
             "items" : {
-              "$ref" : "#/components/schemas/GiftCard"
+              "$ref" : "#/components/schemas/PriceDetailsGiftCard"
             },
             "type" : "array"
           },
           "recurring" : {
             "$ref" : "#/components/schemas/PriceDetails_recurring"
           },
-          "username" : {
-            "type" : "string"
-          },
           "roundUp" : {
             "nullable" : true,
             "type" : "number"
+          },
+          "currencyCode" : {
+            "description" : "The basket currency. `null` on baskets created with `POST /checkout`.",
+            "example" : "USD",
+            "nullable" : true,
+            "type" : "string"
+          },
+          "currencySymbol" : {
+            "description" : "The basket currency symbol. `null` on baskets created with `POST /checkout`.",
+            "example" : "$",
+            "nullable" : true,
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "PriceDetailsDiscount" : {
+        "properties" : {
+          "id" : {
+            "type" : "integer"
+          },
+          "code" : {
+            "type" : "string"
+          },
+          "discountAmount" : {
+            "format" : "float",
+            "type" : "number"
+          },
+          "type" : {
+            "enum" : [ "coupon", "creator_code" ],
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "PriceDetailsSale" : {
+        "properties" : {
+          "id" : {
+            "type" : "integer"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "package_id" : {
+            "nullable" : true,
+            "type" : "integer"
+          },
+          "discountAmount" : {
+            "format" : "float",
+            "type" : "number"
+          },
+          "type" : {
+            "enum" : [ "sale", "milestone_reward" ],
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "PriceDetailsGiftCard" : {
+        "properties" : {
+          "cardNumber" : {
+            "type" : "string"
+          },
+          "deduction" : {
+            "format" : "float",
+            "type" : "number"
+          },
+          "consideration" : {
+            "format" : "float",
+            "nullable" : true,
+            "type" : "number"
+          },
+          "global" : {
+            "type" : "boolean"
+          }
+        },
+        "type" : "object"
+      },
+      "TaxDetails" : {
+        "properties" : {
+          "name" : {
+            "description" : "The name of the tax, for example `VAT`.",
+            "type" : "string"
+          },
+          "taxAmount" : {
+            "format" : "float",
+            "type" : "number"
+          },
+          "taxableAmount" : {
+            "format" : "float",
+            "type" : "number"
+          },
+          "documentCode" : {
+            "nullable" : true,
+            "type" : "string"
+          },
+          "reportingTax" : {
+            "$ref" : "#/components/schemas/TaxDetails_reportingTax"
+          },
+          "taxPerItem" : {
+            "items" : {
+              "$ref" : "#/components/schemas/TaxDetails_taxPerItem_inner"
+            },
+            "type" : "array"
+          },
+          "taxMode" : {
+            "enum" : [ "inclusive", "exclusive" ],
+            "type" : "string"
           }
         },
         "type" : "object"
@@ -1018,7 +2069,7 @@
           "address" : "37 Broadhurst Gardens, London, United Kingdom, NW6 3QT",
           "email" : "example@tebex.io",
           "state_id" : null,
-          "country" : "UK",
+          "country" : "GB",
           "postal_code" : "NW6 3QT"
         },
         "properties" : {
@@ -1039,12 +2090,14 @@
           },
           "state_id" : {
             "nullable" : true,
-            "type" : "string"
+            "type" : "integer"
           },
           "country" : {
+            "description" : "An ISO 3166-1 alpha-2 country code, or `XX` when unknown.",
             "type" : "string"
           },
           "postal_code" : {
+            "nullable" : true,
             "type" : "string"
           }
         },
@@ -1064,9 +2117,105 @@
             "type" : "string"
           },
           "amount" : {
-            "description" : "The amount or percentage to deduct",
+            "description" : "The amount or percentage to deduct. For `percentage`, use a value up to 100.",
             "example" : 4.99,
+            "maximum" : 500,
+            "minimum" : 0.01,
             "type" : "number"
+          }
+        },
+        "required" : [ "amount", "discount_type", "name" ],
+        "type" : "object"
+      },
+      "PaymentUsername" : {
+        "description" : "A customer's user ID and, where Tebex can look it up, their display name.",
+        "nullable" : true,
+        "properties" : {
+          "id" : {
+            "description" : "The user ID (the `username` or `targetUsername` that was sent).",
+            "example" : "76561198012345678",
+            "type" : "string"
+          },
+          "username" : {
+            "description" : "The display name for the user ID, or the ID itself when no name is found.",
+            "example" : "TedTebex",
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "PaymentDeclineReason" : {
+        "nullable" : true,
+        "properties" : {
+          "code" : {
+            "example" : "insufficient_funds",
+            "type" : "string"
+          },
+          "message" : {
+            "description" : "A human-readable explanation of the decline.",
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "PaymentCoupon" : {
+        "properties" : {
+          "id" : {
+            "type" : "integer"
+          },
+          "code" : {
+            "type" : "string"
+          },
+          "type" : {
+            "type" : "string"
+          },
+          "discount_type" : {
+            "type" : "string"
+          },
+          "discount_percentage" : {
+            "format" : "float",
+            "type" : "number"
+          },
+          "discount_amount" : {
+            "format" : "float",
+            "type" : "number"
+          }
+        },
+        "type" : "object"
+      },
+      "PaymentGiftCard" : {
+        "properties" : {
+          "card_number" : {
+            "type" : "string"
+          },
+          "amount" : {
+            "$ref" : "#/components/schemas/PaymentGiftCard_amount"
+          }
+        },
+        "type" : "object"
+      },
+      "PaymentRevenueShare" : {
+        "properties" : {
+          "type" : {
+            "example" : "revenue_share",
+            "type" : "string"
+          },
+          "amount" : {
+            "description" : "The amount credited to the wallet.",
+            "format" : "float",
+            "type" : "number"
+          },
+          "gateway_fee" : {
+            "description" : "The gateway fee taken from this share, as an amount.",
+            "format" : "float",
+            "type" : "number"
+          },
+          "currency" : {
+            "type" : "string"
+          },
+          "wallet_reference" : {
+            "nullable" : true,
+            "type" : "string"
           }
         },
         "type" : "object"
@@ -1082,6 +2231,7 @@
             "$ref" : "#/components/schemas/Payment_status"
           },
           "payment_sequence" : {
+            "description" : "One of `oneoff`, `first` (the first payment of a subscription), `recurring` (a renewal), `single` or `mixed`.",
             "example" : "oneoff",
             "type" : "string"
           },
@@ -1090,23 +2240,39 @@
             "format" : "date-time",
             "type" : "string"
           },
+          "creator_code" : {
+            "description" : "The creator code used for this payment.",
+            "nullable" : true,
+            "type" : "string"
+          },
+          "creator_code_id" : {
+            "description" : "The ID of the creator code. Only set on renewal payments.",
+            "nullable" : true,
+            "type" : "integer"
+          },
           "price" : {
             "$ref" : "#/components/schemas/Payment_price"
           },
           "price_paid" : {
-            "$ref" : "#/components/schemas/Payment_price"
+            "$ref" : "#/components/schemas/Payment_price_paid"
           },
           "payment_method" : {
             "$ref" : "#/components/schemas/Payment_payment_method"
           },
           "revenue_share" : {
             "items" : {
-              "$ref" : "#/components/schemas/RevenueShare"
+              "$ref" : "#/components/schemas/PaymentRevenueShare"
             },
             "type" : "array"
           },
+          "rev_share_amount" : {
+            "description" : "The amount paid to the creator code's wallet. Only set on renewal payments.",
+            "format" : "float",
+            "nullable" : true,
+            "type" : "number"
+          },
           "decline_reason" : {
-            "type" : "string"
+            "$ref" : "#/components/schemas/PaymentDeclineReason"
           },
           "fees" : {
             "$ref" : "#/components/schemas/Payment_fees"
@@ -1122,22 +2288,42 @@
           },
           "coupons" : {
             "items" : {
-              "type" : "object"
+              "$ref" : "#/components/schemas/PaymentCoupon"
             },
             "type" : "array"
           },
           "gift_cards" : {
             "items" : {
-              "type" : "object"
+              "$ref" : "#/components/schemas/PaymentGiftCard"
             },
             "type" : "array"
           },
           "recurring_payment_reference" : {
+            "description" : "The recurring payment created or renewed by this payment. `null` when there is none, or when a payment created more than one recurring payment.",
             "nullable" : true,
             "type" : "string"
           },
           "custom" : {
-            "type" : "object"
+            "description" : "The custom data stored on the basket. This is usually an object; an empty object can be returned as an empty array.",
+            "nullable" : true
+          },
+          "currency_symbol" : {
+            "description" : "The currency symbol, when regional pricing was used.",
+            "nullable" : true,
+            "type" : "string"
+          },
+          "payment_method_saved" : {
+            "description" : "Whether the customer saved their payment method.",
+            "type" : "boolean"
+          },
+          "paid_by_verified_customer" : {
+            "type" : "boolean"
+          },
+          "settled_at" : {
+            "description" : "When the payment was settled to your wallet.",
+            "format" : "date-time",
+            "nullable" : true,
+            "type" : "string"
           }
         },
         "type" : "object"
@@ -1170,7 +2356,7 @@
             "type" : "string"
           },
           "status" : {
-            "$ref" : "#/components/schemas/Payment_status"
+            "$ref" : "#/components/schemas/PaymentSubject_status"
           },
           "payment_sequence" : {
             "example" : "recurring",
@@ -1305,20 +2491,24 @@
             "type" : "string"
           },
           "paused_at" : {
-            "format" : "date-time",
+            "description" : "When the recurring payment was paused (UTC, `YYYY-MM-DD HH:MM:SS`).",
             "nullable" : true,
-            "type" : "string"
+            "type" : "string",
+            "example" : null
           },
           "paused_until" : {
-            "format" : "date-time",
+            "description" : "When a paused recurring payment will be reactivated (`YYYY-MM-DD HH:MM:SS`), or `null` for an indefinite pause.",
             "nullable" : true,
-            "type" : "string"
+            "type" : "string",
+            "example" : null
           },
           "next_payment_date" : {
-            "example" : "2022-12-30T16:43:06",
+            "description" : "The date of the next renewal (UTC, `YYYY-MM-DD HH:MM:SS`). The response to reactivating a recurring payment with `PUT /recurring-payments/{reference}/status` returns it in ISO 8601 format instead.",
+            "example" : "2022-12-30 16:43:06",
             "type" : "string"
           },
           "reference" : {
+            "description" : "The recurring payment reference without the `tbx-r-` prefix. Endpoints accept the reference with or without the prefix.",
             "example" : "88",
             "type" : "string"
           },
@@ -1327,16 +2517,24 @@
             "type" : "integer"
           },
           "interval" : {
+            "description" : "The billing interval as an ISO 8601 duration.",
+            "example" : "P2W",
+            "type" : "string"
+          },
+          "period" : {
+            "description" : "The same as `interval`.",
             "example" : "P2W",
             "type" : "string"
           },
           "cancelled_at" : {
-            "format" : "date-time",
+            "description" : "When the recurring payment was cancelled (UTC, `YYYY-MM-DD HH:MM:SS`). Only set once it is actually cancelled.",
             "nullable" : true,
-            "type" : "string"
+            "type" : "string",
+            "example" : null
           },
           "cancellation_requested_at" : {
-            "format" : "date-time",
+            "description" : "When cancellation was requested (UTC, `YYYY-MM-DD HH:MM:SS`), for example with `DELETE /recurring-payments/{reference}`. The recurring payment is cancelled at its next renewal.",
+            "example" : "2024-07-25 14:01:03",
             "nullable" : true,
             "type" : "string"
           },
@@ -1347,6 +2545,7 @@
             "$ref" : "#/components/schemas/RecurringPayment_amount"
           },
           "cancel_reason" : {
+            "description" : "A human-readable explanation of how the recurring payment was cancelled.",
             "nullable" : true,
             "type" : "string"
           },
@@ -1356,20 +2555,28 @@
         },
         "type" : "object"
       },
+      "RecurringPaymentLegacyAmount" : {
+        "description" : "The renewal price of a recurring payment created from a basket that used the removed basket-level `type`.",
+        "properties" : {
+          "amount" : {
+            "example" : 7,
+            "format" : "float",
+            "type" : "number"
+          },
+          "tax" : {
+            "example" : 1.4,
+            "format" : "float",
+            "type" : "number"
+          },
+          "period" : {
+            "example" : "P2W",
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
       "updateBasket_request" : {
         "properties" : {
-          "country" : {
-            "nullable" : true,
-            "type" : "string"
-          },
-          "name" : {
-            "nullable" : true,
-            "type" : "string"
-          },
-          "state_id" : {
-            "nullable" : true,
-            "type" : "string"
-          },
           "first_name" : {
             "nullable" : true,
             "type" : "string"
@@ -1378,20 +2585,80 @@
             "nullable" : true,
             "type" : "string"
           },
+          "name" : {
+            "description" : "The customer's full name, returned as `address.name`. When neither `first_name` nor `last_name` is sent, they are filled from it.",
+            "nullable" : true,
+            "type" : "string"
+          },
+          "email" : {
+            "description" : "The email address of the customer. Changing it logs out a customer who is logged in to checkout.",
+            "example" : "example@tebex.io",
+            "nullable" : true,
+            "type" : "string"
+          },
+          "country" : {
+            "description" : "An ISO 3166-1 alpha-2 country code. It is not validated.",
+            "example" : "US",
+            "nullable" : true,
+            "type" : "string"
+          },
+          "state_id" : {
+            "description" : "The Tebex ID of the customer's state or region.",
+            "nullable" : true,
+            "type" : "integer"
+          },
           "postal_code" : {
             "nullable" : true,
             "type" : "string"
           },
           "creator_code" : {
+            "description" : "A creator code that exists and is enabled on your project. Any other code returns `400`.",
             "nullable" : true,
             "type" : "string"
           },
           "complete_auto_redirect" : {
+            "description" : "Automatically redirect to `complete_url` after payment.",
             "nullable" : true,
             "type" : "boolean"
           },
+          "return_url" : {
+            "description" : "The URL a customer can return to without completing checkout. On standalone projects it is used when `cancel_url` is not set. Must be a valid URL.",
+            "nullable" : true,
+            "type" : "string"
+          },
+          "complete_url" : {
+            "description" : "The URL the customer can return to after completing payment. Must be a valid URL.",
+            "nullable" : true,
+            "type" : "string"
+          },
+          "cancel_url" : {
+            "description" : "The URL the customer is sent to when they leave checkout without paying. Must be a valid URL. Returned on the basket as `cancel_url`.",
+            "nullable" : true,
+            "type" : "string"
+          },
+          "username" : {
+            "description" : "The customer's user ID on your platform (for example their game account ID). Required before checkout on projects that identify customers; optional on standalone projects. It is used as the delivery target for each package that has no `targetUsername`, and for per-user purchase limits and coupon restrictions.",
+            "example" : "76561198012345678",
+            "maxLength" : 42,
+            "nullable" : true,
+            "type" : "string"
+          },
+          "ip" : {
+            "description" : "The IP address of the customer who will pay for this basket, not the IP of your server. See `ip` on `POST /baskets`.",
+            "example" : "203.0.113.10",
+            "nullable" : true,
+            "type" : "string"
+          },
+          "custom" : {
+            "description" : "Custom data to store on the basket. It replaces any custom data already stored, and is returned in the post-completion webhook.",
+            "example" : {
+              "foo" : "bar"
+            },
+            "nullable" : true,
+            "type" : "object"
+          },
           "expires_at" : {
-            "description" : "An ISO8601 formatted date. After this date the basket cannot be used to checkout.",
+            "description" : "An ISO8601 formatted date in the future. After this date the basket cannot be used to checkout. **Standalone projects only**; it is ignored on other projects.",
             "example" : "2025-01-27T18:09:51Z",
             "format" : "date-time",
             "nullable" : true,
@@ -1406,8 +2673,11 @@
             "$ref" : "#/components/schemas/Package"
           },
           "qty" : {
-            "description" : "The quantity of `package` in this basket. This is not the total quantity of overall items in the basket.",
+            "default" : 1,
+            "description" : "The quantity of `package` in this basket. This is not the total quantity of overall items in the basket. Quantities above 1 are only allowed on standalone projects.",
             "example" : 2,
+            "maximum" : 50,
+            "minimum" : 1,
             "type" : "integer"
           },
           "type" : {
@@ -1417,6 +2687,18 @@
             "example" : "single",
             "type" : "string"
           },
+          "targetUsername" : {
+            "description" : "The user ID of the customer who receives this package. Defaults to the basket's `username`. A value different from the basket's `username` makes this package a gift, and it is returned on the row as `gift_username_id`.",
+            "example" : "76561198012345678",
+            "maxLength" : 42,
+            "nullable" : true,
+            "type" : "string"
+          },
+          "custom" : {
+            "description" : "Custom data for this package. When sent, it replaces `package.custom`.",
+            "nullable" : true,
+            "type" : "object"
+          },
           "revenue_share" : {
             "description" : "An array of payment destination objects describing how the purchase should be split between multiple wallets. **Only available with pre-agreement from Tebex.**",
             "items" : {
@@ -1424,7 +2706,8 @@
             },
             "type" : "array"
           }
-        }
+        },
+        "required" : [ "package" ]
       },
       "checkout_request_basket" : {
         "description" : "An object containing the customer's information, relevant links, and any custom tracking data.",
@@ -1443,12 +2726,25 @@
         },
         "properties" : {
           "first_name" : {
+            "description" : "The first name of the customer",
             "type" : "string"
           },
           "last_name" : {
+            "description" : "The last name of the customer",
+            "type" : "string"
+          },
+          "name" : {
+            "description" : "The customer's full name, returned as `address.name`. When neither `first_name` nor `last_name` is sent, they are filled from it.",
             "type" : "string"
           },
           "email" : {
+            "description" : "The email address of the customer",
+            "type" : "string"
+          },
+          "username" : {
+            "description" : "The customer's user ID on your platform (for example their game account ID). Required before checkout on projects that identify customers, even when every item has a `targetUsername`; optional on standalone projects. It is the delivery target for each item that has no `targetUsername`, and is used for per-user purchase limits and coupon restrictions.",
+            "example" : "76561198012345678",
+            "maxLength" : 42,
             "type" : "string"
           },
           "ip" : {
@@ -1456,13 +2752,48 @@
             "example" : "203.0.113.10",
             "type" : "string"
           },
+          "country" : {
+            "description" : "An ISO 3166-1 alpha-2 country code. It is not validated. Defaults to `XX` (unknown) when not sent.",
+            "example" : "US",
+            "type" : "string"
+          },
+          "state_id" : {
+            "description" : "The Tebex ID of the customer's state or region.",
+            "nullable" : true,
+            "type" : "integer"
+          },
+          "postal_code" : {
+            "nullable" : true,
+            "type" : "string"
+          },
+          "creator_code" : {
+            "description" : "A creator code that exists and is enabled on your project. Any other code returns `400`.",
+            "type" : "string"
+          },
+          "complete_auto_redirect" : {
+            "description" : "Automatically redirect to `complete_url` after payment.",
+            "type" : "boolean"
+          },
           "return_url" : {
+            "description" : "The URL a customer can return to without completing checkout. On standalone projects it is used when `cancel_url` is not set. Must be a valid URL.",
             "type" : "string"
           },
           "complete_url" : {
+            "description" : "The URL the customer can return to after completing payment. Must be a valid URL.",
+            "type" : "string"
+          },
+          "cancel_url" : {
+            "description" : "The URL the customer is sent to when they leave checkout without paying. Must be a valid URL.",
+            "type" : "string"
+          },
+          "expires_at" : {
+            "description" : "An ISO8601 formatted date in the future. After this date the basket cannot be used to checkout. **Standalone projects only**; it is ignored on other projects.",
+            "example" : "2025-01-27T18:09:51Z",
+            "format" : "date-time",
             "type" : "string"
           },
           "custom" : {
+            "description" : "Any custom data to be passed through the request. This will be returned in a post-completion webhook.",
             "type" : "object"
           }
         },
@@ -1489,19 +2820,21 @@
       "updateSubscription_request_items_inner" : {
         "properties" : {
           "type" : {
-            "description" : "The type of payment, either `single` for one-time payments or `subscription`.",
-            "enum" : [ "single", "subscription" ],
+            "description" : "Must be `subscription`. Any other value returns `400`.",
+            "enum" : [ "subscription" ],
             "example" : "subscription",
             "type" : "string"
           },
           "qty" : {
+            "description" : "Ignored. The quantity is always 1.",
             "example" : 1,
             "type" : "number"
           },
           "revenue_share" : {
+            "description" : "An array of payment destination objects describing how renewals should be split between multiple wallets. **Only available with pre-agreement from Tebex.**",
             "example" : [ ],
             "items" : {
-              "type" : "object"
+              "$ref" : "#/components/schemas/RevenueShare"
             },
             "nullable" : true,
             "type" : "array"
@@ -1510,37 +2843,42 @@
             "$ref" : "#/components/schemas/Package"
           }
         },
+        "required" : [ "package", "type" ],
         "type" : "object"
       },
       "updateSubscription_request" : {
         "properties" : {
           "immediate" : {
             "default" : true,
-            "description" : "When `true` (default), the change is applied immediately and any pro-rata charge is made now. When `false`, the change is scheduled for the next renewal interval and the recurring payment's status becomes `Pending Upgrade` until then.",
+            "description" : "When `true` (default), the change is applied immediately and any pro-rata charge is made now. When `false`, a price increase is scheduled for the next renewal interval and the recurring payment's status becomes `Pending Upgrade` until then. Must be a JSON boolean. Ignored for billing frequency changes.",
             "example" : false,
             "type" : "boolean"
           },
           "items" : {
-            "description" : "An array containing the items to be added to the recurring payment. **Only 1 item is supported at this time.**",
+            "description" : "An array containing the new item for the recurring payment. **Exactly 1 item must be provided.**",
             "items" : {
               "$ref" : "#/components/schemas/updateSubscription_request_items_inner"
             },
+            "maxItems" : 1,
+            "minItems" : 1,
             "type" : "array"
           }
         },
+        "required" : [ "items" ],
         "type" : "object"
       },
       "updateRecurringPayment_request" : {
         "properties" : {
           "status" : {
-            "description" : "Your desired state of the recurring payment. Provide `Paused` with `paused_until` to pause a recurring payment. Otherwise, provide `Active` to resume a recurring payment.",
+            "description" : "Your desired state of the recurring payment. Provide `Paused` to pause a recurring payment, or `Active` to resume it. Case-sensitive.",
             "enum" : [ "Paused", "Active" ],
             "example" : "Paused",
             "type" : "string"
           },
           "paused_until" : {
-            "description" : "To pause a payment, provide a ISO8601 formatted date on which the payment should be reactivated.",
+            "description" : "Optional when pausing: an ISO8601 formatted date after today on which the payment should be reactivated. Leave it out to pause until you set the status back to `Active`.",
             "example" : "2025-01-27T16:43:53.000000Z",
+            "nullable" : true,
             "type" : "string"
           }
         },
@@ -1549,7 +2887,7 @@
       "createBasket_request" : {
         "properties" : {
           "return_url" : {
-            "description" : "The URL a customer can return to without completing checkout",
+            "description" : "The URL a customer can return to without completing checkout. On standalone projects it is used when `cancel_url` is not set. Must be a valid URL.",
             "example" : "https://example.tebex.io/",
             "type" : "string"
           },
@@ -1580,24 +2918,112 @@
             "example" : "example@tebex.io",
             "type" : "string"
           },
+          "name" : {
+            "description" : "The customer's full name, returned as `address.name`. When neither `first_name` nor `last_name` is sent, they are filled from it.",
+            "type" : "string"
+          },
+          "username" : {
+            "description" : "The customer's user ID on your platform (for example their game account ID). Required before checkout on projects that identify customers; optional on standalone projects. It is the delivery target for each package added without a `targetUsername`, and is used for per-user purchase limits and coupon restrictions.",
+            "example" : "76561198012345678",
+            "maxLength" : 42,
+            "type" : "string"
+          },
+          "cancel_url" : {
+            "description" : "The URL the customer is sent to when they leave checkout without paying. Must be a valid URL. Returned on the basket as `cancel_url`.",
+            "example" : "https://example.tebex.io/cancel",
+            "type" : "string"
+          },
+          "expires_at" : {
+            "description" : "An ISO8601 formatted date in the future. After this date the basket cannot be used to checkout. **Standalone projects only**; it is ignored on other projects.",
+            "example" : "2025-01-27T18:09:51Z",
+            "format" : "date-time",
+            "type" : "string"
+          },
           "complete_auto_redirect" : {
             "description" : "Automatically redirect to the complete_url provided",
             "example" : true,
             "type" : "boolean"
           },
           "country" : {
-            "description" : "An ISO 3166-1 alpha-2 character code representing the customer's country.",
+            "description" : "An ISO 3166-1 alpha-2 character code representing the customer's country. It is not validated. Defaults to `XX` (unknown) when not sent.",
             "example" : "US",
             "type" : "string"
           },
+          "state_id" : {
+            "description" : "The Tebex ID of the customer's state or region.",
+            "nullable" : true,
+            "type" : "integer"
+          },
+          "postal_code" : {
+            "description" : "The customer's postal code.",
+            "nullable" : true,
+            "type" : "string"
+          },
           "creator_code" : {
-            "description" : "The creator code is used to share a percentage of the payment with another party. See more about creator codes at https://docs.tebex.io/creators/tebex-control-panel/engagement/creator-codes",
+            "description" : "The creator code is used to share a percentage of the payment with another party. It must exist and be enabled on your project, or the request returns `400`. See more about creator codes at https://docs.tebex.io/creators/tebex-control-panel/engagement/creator-codes",
             "type" : "string",
             "example" : null
           },
           "ip" : {
             "description" : "The IP address of the customer who will pay for this basket. This is the buyer's own IP address, not the IP of your server.\n\n**Required when you call this endpoint from a backend server.** Optional otherwise: if it is left out or is not a valid IP address, Tebex fills it in from the address it sees when the customer opens checkout. Tebex uses it for fraud and risk screening and passes it to payment providers. It is also stored on the payment and on any recurring payments created from the basket. A valid IP you send is never replaced. If you send your server's IP, every customer appears to come from that one address, and legitimate payments may be challenged or blocked.",
             "example" : "203.0.113.10",
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "BasketCoupon_meta" : {
+        "nullable" : true,
+        "properties" : {
+          "savings" : {
+            "format" : "float",
+            "type" : "number"
+          }
+        },
+        "type" : "object"
+      },
+      "Basket_roundup_roundUpCharity" : {
+        "properties" : {
+          "name" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "Basket_roundup" : {
+        "description" : "A charity round-up added to the basket. Currently always `null`.",
+        "nullable" : true,
+        "properties" : {
+          "amount" : {
+            "format" : "float",
+            "type" : "number"
+          },
+          "roundUpCharity" : {
+            "$ref" : "#/components/schemas/Basket_roundup_roundUpCharity"
+          }
+        },
+        "type" : "object",
+        "example" : null
+      },
+      "BasketPayment_recurringPayments_inner" : {
+        "properties" : {
+          "id" : {
+            "type" : "integer"
+          },
+          "amount" : {
+            "format" : "float",
+            "nullable" : true,
+            "type" : "number"
+          },
+          "nextPaymentDate" : {
+            "description" : "UTC, `YYYY-MM-DD HH:MM:SS`.",
+            "nullable" : true,
+            "type" : "string"
+          },
+          "reference" : {
+            "type" : "string"
+          },
+          "itemName" : {
             "type" : "string"
           }
         },
@@ -1635,7 +3061,47 @@
         },
         "type" : "object"
       },
+      "BasketRow_meta_itemType" : {
+        "nullable" : true,
+        "properties" : {
+          "id" : {
+            "type" : "integer"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "tax_identifier" : {
+            "nullable" : true,
+            "type" : "string"
+          },
+          "tax_code" : {
+            "nullable" : true,
+            "type" : "string"
+          }
+        },
+        "type" : "object",
+        "example" : null
+      },
+      "BasketRow_meta_revenue_share_inner" : {
+        "properties" : {
+          "wallet_id" : {
+            "type" : "integer"
+          },
+          "amount" : {
+            "description" : "The amount in minor units (for example cents).",
+            "type" : "integer"
+          },
+          "gateway_fee_percent" : {
+            "format" : "float",
+            "nullable" : true,
+            "type" : "number"
+          }
+        },
+        "type" : "object"
+      },
       "BasketRow_meta" : {
+        "additionalProperties" : true,
+        "description" : "Data stored on the row. Only the documented keys are part of the API; other keys can be present and can change without notice.",
         "properties" : {
           "name" : {
             "example" : "1000 Gold",
@@ -1700,23 +3166,21 @@
             "type" : "array"
           },
           "downloadLink" : {
-            "example" : "",
-            "type" : "string"
+            "nullable" : true,
+            "type" : "string",
+            "example" : null
           },
           "hasSellerProtection" : {
             "example" : true,
             "type" : "boolean"
           },
           "itemType" : {
-            "nullable" : true,
-            "type" : "string",
-            "example" : null
+            "$ref" : "#/components/schemas/BasketRow_meta_itemType"
           },
           "revenue_share" : {
             "example" : [ ],
             "items" : {
-              "format" : "float",
-              "type" : "number"
+              "$ref" : "#/components/schemas/BasketRow_meta_revenue_share_inner"
             },
             "type" : "array"
           },
@@ -1732,6 +3196,14 @@
           }
         },
         "type" : "object"
+      },
+      "PriceDetails_tax" : {
+        "description" : "The tax calculated for the basket. It is the number `0` until tax has been calculated, for example before the customer's location is known.",
+        "oneOf" : [ {
+          "$ref" : "#/components/schemas/TaxDetails"
+        }, {
+          "type" : "number"
+        } ]
       },
       "PriceDetails_recurring" : {
         "description" : "Legacy field. It is only populated for baskets that use the removed basket-level `type`, and is otherwise `null`. A basket can contain more than one subscription. Use `rows[].recurring_price` for each subscription row's renewal price.",
@@ -1752,7 +3224,74 @@
         },
         "type" : "object"
       },
+      "TaxDetails_reportingTax" : {
+        "nullable" : true,
+        "properties" : {
+          "baseCurrency" : {
+            "type" : "string"
+          },
+          "reportingCurrency" : {
+            "type" : "string"
+          },
+          "exchangeRate" : {
+            "type" : "number"
+          },
+          "exchangeRateSource" : {
+            "nullable" : true,
+            "type" : "string"
+          },
+          "taxAmount" : {
+            "format" : "float",
+            "type" : "number"
+          },
+          "taxableAmount" : {
+            "format" : "float",
+            "type" : "number"
+          }
+        },
+        "type" : "object"
+      },
+      "TaxDetails_taxPerItem_inner" : {
+        "properties" : {
+          "basket_item_id" : {
+            "type" : "integer"
+          },
+          "tax" : {
+            "format" : "float",
+            "type" : "number"
+          },
+          "price" : {
+            "format" : "float",
+            "type" : "number"
+          },
+          "total" : {
+            "format" : "float",
+            "type" : "number"
+          }
+        },
+        "type" : "object"
+      },
+      "PaymentGiftCard_amount" : {
+        "properties" : {
+          "amount" : {
+            "format" : "float",
+            "type" : "number"
+          },
+          "currency" : {
+            "type" : "string"
+          },
+          "base_currency" : {
+            "type" : "string"
+          },
+          "base_currency_amount" : {
+            "format" : "float",
+            "type" : "number"
+          }
+        },
+        "type" : "object"
+      },
       "Payment_status" : {
+        "description" : "The payment status, for example `Complete` (1), `Refund` (2), `Chargeback` (3), `Declined` (18), `Refund Pending` (21).",
         "properties" : {
           "id" : {
             "example" : 1,
@@ -1775,6 +3314,40 @@
           "currency" : {
             "example" : "USD",
             "type" : "string"
+          },
+          "base_currency" : {
+            "description" : "Your project's currency.",
+            "example" : "USD",
+            "type" : "string"
+          },
+          "base_currency_amount" : {
+            "description" : "The amount in your project's currency.",
+            "example" : 5.35,
+            "format" : "float",
+            "type" : "number"
+          }
+        },
+        "type" : "object"
+      },
+      "Payment_price_paid" : {
+        "properties" : {
+          "amount" : {
+            "example" : 5.35,
+            "format" : "float",
+            "type" : "number"
+          },
+          "currency" : {
+            "example" : "USD",
+            "type" : "string"
+          },
+          "base_currency" : {
+            "example" : "USD",
+            "type" : "string"
+          },
+          "base_currency_amount" : {
+            "example" : 5.35,
+            "format" : "float",
+            "type" : "number"
           }
         },
         "type" : "object"
@@ -1782,7 +3355,8 @@
       "Payment_payment_method" : {
         "properties" : {
           "name" : {
-            "example" : "Test Payments"
+            "example" : "Test Payments",
+            "type" : "string"
           },
           "refundable" : {
             "example" : true,
@@ -1801,6 +3375,15 @@
           "currency" : {
             "example" : "USD",
             "type" : "string"
+          },
+          "base_currency" : {
+            "example" : "USD",
+            "type" : "string"
+          },
+          "base_currency_amount" : {
+            "example" : 0.0,
+            "format" : "float",
+            "type" : "number"
           }
         },
         "type" : "object"
@@ -1815,6 +3398,15 @@
           "currency" : {
             "example" : "USD",
             "type" : "string"
+          },
+          "base_currency" : {
+            "example" : "USD",
+            "type" : "string"
+          },
+          "base_currency_amount" : {
+            "example" : 0.45,
+            "format" : "float",
+            "type" : "number"
           }
         },
         "type" : "object"
@@ -1849,15 +3441,15 @@
             "type" : "string"
           },
           "username" : {
-            "nullable" : true,
-            "type" : "string"
+            "$ref" : "#/components/schemas/PaymentUsername"
           },
           "marketing_consent" : {
             "example" : false,
             "type" : "boolean"
           },
           "country" : {
-            "example" : "TS",
+            "example" : "US",
+            "nullable" : true,
             "type" : "string"
           },
           "postal_code" : {
@@ -1868,6 +3460,7 @@
         "type" : "object"
       },
       "Payment_products_inner_base_price" : {
+        "description" : "The price of one unit of this product before discounts.",
         "properties" : {
           "amount" : {
             "format" : "float",
@@ -1875,16 +3468,55 @@
           },
           "currency" : {
             "type" : "string"
+          },
+          "base_currency" : {
+            "type" : "string"
+          },
+          "base_currency_amount" : {
+            "format" : "float",
+            "type" : "number"
           }
-        }
+        },
+        "type" : "object"
       },
       "Payment_products_inner_paid_price" : {
+        "description" : "The price paid for this product. `0` for a product that started a free trial.",
         "properties" : {
           "amount" : {
             "format" : "float",
             "type" : "number"
           },
           "currency" : {
+            "type" : "string"
+          },
+          "base_currency" : {
+            "type" : "string"
+          },
+          "base_currency_amount" : {
+            "format" : "float",
+            "type" : "number"
+          }
+        },
+        "type" : "object"
+      },
+      "Payment_products_inner_variables_inner" : {
+        "properties" : {
+          "identifier" : {
+            "type" : "string"
+          },
+          "option" : {
+            "nullable" : true,
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "Payment_products_inner_servers_inner" : {
+        "properties" : {
+          "id" : {
+            "type" : "integer"
+          },
+          "name" : {
             "type" : "string"
           }
         },
@@ -1893,6 +3525,12 @@
       "Payment_products_inner" : {
         "properties" : {
           "id" : {
+            "description" : "The Tebex package ID, or `null` for packages created through the Checkout API without `trial_days`.",
+            "nullable" : true,
+            "type" : "integer"
+          },
+          "type" : {
+            "description" : "The package `type`, for example `single` or `subscription`.",
             "nullable" : true,
             "type" : "string"
           },
@@ -1910,7 +3548,7 @@
           },
           "variables" : {
             "items" : {
-              "type" : "string"
+              "$ref" : "#/components/schemas/Payment_products_inner_variables_inner"
             },
             "type" : "array"
           },
@@ -1920,11 +3558,29 @@
             "type" : "string"
           },
           "custom" : {
-            "description" : "Any custom data associated with the payment",
-            "type" : "object"
+            "description" : "Any custom data associated with the product",
+            "nullable" : true
           },
           "username" : {
-            "nullable" : true,
+            "$ref" : "#/components/schemas/PaymentUsername"
+          },
+          "servers" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Payment_products_inner_servers_inner"
+            },
+            "type" : "array"
+          }
+        },
+        "type" : "object"
+      },
+      "PaymentSubject_status" : {
+        "properties" : {
+          "id" : {
+            "example" : 1,
+            "type" : "integer"
+          },
+          "description" : {
+            "example" : "Complete",
             "type" : "string"
           }
         },
@@ -2007,6 +3663,20 @@
         },
         "type" : "object"
       },
+      "PaymentSubject_products_inner_paid_price" : {
+        "properties" : {
+          "amount" : {
+            "example" : 0.0,
+            "format" : "float",
+            "type" : "number"
+          },
+          "currency" : {
+            "example" : "USD",
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
       "PaymentSubject_products_inner" : {
         "properties" : {
           "id" : {
@@ -2025,7 +3695,7 @@
             "$ref" : "#/components/schemas/PaymentSubject_price"
           },
           "paid_price" : {
-            "$ref" : "#/components/schemas/Payment_fees_tax"
+            "$ref" : "#/components/schemas/PaymentSubject_products_inner_paid_price"
           },
           "variables" : {
             "items" : {
@@ -2077,7 +3747,7 @@
         "type" : "object"
       },
       "RecurringPayment_status" : {
-        "description" : "The current status of the recurring payment. A recurring payment with a scheduled upgrade has status `id` 9 with description `Pending Upgrade`; it remains active and returns to `Active` once the upgrade is applied at the next renewal.",
+        "description" : "The current status of the recurring payment. The `id` and `description` values are:\n- 1 `Pending`\n- 2 `Active`\n- 3 `Overdue`\n- 4 `Expired`\n- 5 `Cancelled`\n- 6 `Paused`\n- 7 `Pending Downgrade`\n- 8 `Trial`\n- 9 `Pending Upgrade`: a scheduled upgrade. The recurring payment remains active and returns to `Active` once the upgrade is applied at the next renewal.",
         "properties" : {
           "id" : {
             "example" : 2,
@@ -2093,6 +3763,7 @@
             "type" : "string"
           },
           "active" : {
+            "description" : "`1` when the recurring payment is active, otherwise `0`.",
             "example" : 1,
             "type" : "integer"
           }
@@ -2100,23 +3771,15 @@
         "type" : "object"
       },
       "RecurringPayment_amount" : {
-        "properties" : {
-          "amount" : {
-            "example" : 7,
-            "format" : "float",
-            "type" : "number"
-          },
-          "tax" : {
-            "example" : 1.4,
-            "format" : "float",
-            "type" : "number"
-          },
-          "period" : {
-            "example" : "P2W",
-            "type" : "string"
-          }
-        },
-        "type" : "object"
+        "description" : "The renewal price before tax. For recurring payments created from baskets that used the removed basket-level `type`, it is a `RecurringPaymentLegacyAmount` object instead.",
+        "example" : 7,
+        "nullable" : true,
+        "oneOf" : [ {
+          "format" : "float",
+          "type" : "number"
+        }, {
+          "$ref" : "#/components/schemas/RecurringPaymentLegacyAmount"
+        } ]
       },
       "RecurringPayment_links" : {
         "properties" : {

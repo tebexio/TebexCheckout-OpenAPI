@@ -7,15 +7,17 @@ Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **full_price** | **float** |  | [optional] 
 **sub_total** | **float** |  | [optional] 
-**discounts** | **List[object]** |  | [optional] 
+**discounts** | [**List[PriceDetailsDiscount]**](PriceDetailsDiscount.md) | The coupons and creator code applied to the basket. | [optional] 
 **total** | **float** |  | [optional] 
-**tax** | **float** |  | [optional] 
+**surcharges** | **List[object]** | Currently always empty. | [optional] 
+**tax** | [**PriceDetailsTax**](PriceDetailsTax.md) |  | [optional] 
 **balance** | **float** |  | [optional] 
-**sales** | [**List[Sale]**](Sale.md) |  | [optional] 
-**giftcards** | **List[object]** |  | [optional] 
+**sales** | [**List[PriceDetailsSale]**](PriceDetailsSale.md) | The discounts applied by sales, one entry for each sale and row it applies to. | [optional] 
+**giftcards** | [**List[PriceDetailsGiftCard]**](PriceDetailsGiftCard.md) |  | [optional] 
 **recurring** | [**PriceDetailsRecurring**](PriceDetailsRecurring.md) |  | [optional] 
-**username** | **str** |  | [optional] 
 **round_up** | **float** |  | [optional] 
+**currency_code** | **str** | The basket currency. &#x60;null&#x60; on baskets created with &#x60;POST /checkout&#x60;. | [optional] 
+**currency_symbol** | **str** | The basket currency symbol. &#x60;null&#x60; on baskets created with &#x60;POST /checkout&#x60;. | [optional] 
 
 ## Example
 

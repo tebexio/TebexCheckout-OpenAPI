@@ -9,8 +9,8 @@ Name | Type | Description | Notes
 **lastName** | **String** |  | [optional] 
 **address** | **String** |  | [optional] 
 **email** | **String** |  | [optional] 
-**stateId** | **String** |  | [optional] 
-**country** | **String** |  | [optional] 
+**stateId** | **Number** |  | [optional] 
+**country** | **String** | An ISO 3166-1 alpha-2 country code, or &#x60;XX&#x60; when unknown. | [optional] 
 **postalCode** | **String** |  | [optional] 
 
 

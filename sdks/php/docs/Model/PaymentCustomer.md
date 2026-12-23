@@ -8,7 +8,7 @@ Name | Type | Description | Notes
 **last_name** | **string** |  | [optional]
 **email** | **string** |  | [optional]
 **ip** | **string** |  | [optional]
-**username** | **string** |  | [optional]
+**username** | [**\TebexCheckout\Model\PaymentUsername**](PaymentUsername.md) |  | [optional]
 **marketing_consent** | **bool** |  | [optional]
 **country** | **string** |  | [optional]
 **postal_code** | **string** |  | [optional]

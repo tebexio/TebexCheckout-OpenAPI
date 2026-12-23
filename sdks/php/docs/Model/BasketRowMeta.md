@@ -19,8 +19,8 @@ Name | Type | Description | Notes
 **deliverable_types** | **string[]** |  | [optional]
 **download_link** | **string** |  | [optional]
 **has_seller_protection** | **bool** |  | [optional]
-**item_type** | **string** |  | [optional]
-**revenue_share** | **float[]** |  | [optional]
+**item_type** | [**\TebexCheckout\Model\BasketRowMetaItemType**](BasketRowMetaItemType.md) |  | [optional]
+**revenue_share** | [**\TebexCheckout\Model\BasketRowMetaRevenueShareInner[]**](BasketRowMetaRevenueShareInner.md) |  | [optional]
 **image** | **string** |  | [optional]
 **realprice** | **float** |  | [optional]
 

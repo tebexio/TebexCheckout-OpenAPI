@@ -5,8 +5,8 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**status** | **str** | Your desired state of the recurring payment. Provide &#x60;Paused&#x60; with &#x60;paused_until&#x60; to pause a recurring payment. Otherwise, provide &#x60;Active&#x60; to resume a recurring payment. | 
-**paused_until** | **str** | To pause a payment, provide a ISO8601 formatted date on which the payment should be reactivated. | [optional] 
+**status** | **str** | Your desired state of the recurring payment. Provide &#x60;Paused&#x60; to pause a recurring payment, or &#x60;Active&#x60; to resume it. Case-sensitive. | 
+**paused_until** | **str** | Optional when pausing: an ISO8601 formatted date after today on which the payment should be reactivated. Leave it out to pause until you set the status back to &#x60;Active&#x60;. | [optional] 
 
 ## Example
 

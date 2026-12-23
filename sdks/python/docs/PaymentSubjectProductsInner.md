@@ -9,7 +9,7 @@ Name | Type | Description | Notes
 **name** | **str** |  | [optional] 
 **quantity** | **int** |  | [optional] 
 **base_price** | [**PaymentSubjectPrice**](PaymentSubjectPrice.md) |  | [optional] 
-**paid_price** | [**PaymentFeesTax**](PaymentFeesTax.md) |  | [optional] 
+**paid_price** | [**PaymentSubjectProductsInnerPaidPrice**](PaymentSubjectProductsInnerPaidPrice.md) |  | [optional] 
 **variables** | **List[object]** |  | [optional] 
 **expires_at** | **datetime** |  | [optional] 
 **custom** | **object** |  | [optional] 

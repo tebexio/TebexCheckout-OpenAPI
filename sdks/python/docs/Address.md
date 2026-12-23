@@ -10,8 +10,8 @@ Name | Type | Description | Notes
 **last_name** | **str** |  | [optional] 
 **address** | **str** |  | [optional] 
 **email** | **str** |  | [optional] 
-**state_id** | **str** |  | [optional] 
-**country** | **str** |  | [optional] 
+**state_id** | **int** |  | [optional] 
+**country** | **str** | An ISO 3166-1 alpha-2 country code, or &#x60;XX&#x60; when unknown. | [optional] 
 **postal_code** | **str** |  | [optional] 
 
 ## Example

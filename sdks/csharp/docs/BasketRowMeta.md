@@ -1,4 +1,5 @@
 # TebexCheckout.Model.BasketRowMeta
+Data stored on the row. Only the documented keys are part of the API; other keys can be present and can change without notice.
 
 ## Properties
 
@@ -19,8 +20,8 @@ Name | Type | Description | Notes
 **DeliverableTypes** | **List&lt;string&gt;** |  | [optional] 
 **DownloadLink** | **string** |  | [optional] 
 **HasSellerProtection** | **bool** |  | [optional] 
-**ItemType** | **string** |  | [optional] 
-**RevenueShare** | **List&lt;float&gt;** |  | [optional] 
+**ItemType** | [**BasketRowMetaItemType**](BasketRowMetaItemType.md) |  | [optional] 
+**RevenueShare** | [**List&lt;BasketRowMetaRevenueShareInner&gt;**](BasketRowMetaRevenueShareInner.md) |  | [optional] 
 **Image** | **string** |  | [optional] 
 **Realprice** | **float** |  | [optional] 
 

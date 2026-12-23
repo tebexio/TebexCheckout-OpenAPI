@@ -1,34 +1,36 @@
 # TebexCheckout.Model.Basket
+A basket. Responses can also contain fields used only by the Tebex checkout page; they are not part of the API and can change without notice.
 
 ## Properties
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **Ident** | **string** |  | [optional] 
-**Expire** | **string** |  | [optional] 
+**Expire** | **string** | The date and time (UTC, &#x60;YYYY-MM-DD HH:MM:SS&#x60;) after which the basket can no longer be used to checkout. | [optional] 
 **Price** | **float** |  | [optional] 
 **PriceDetails** | [**PriceDetails**](PriceDetails.md) |  | [optional] 
-**IsPaymentMethodUpdate** | **bool** |  | [optional] 
-**ReturnUrl** | **string** |  | [optional] 
+**IsPaymentMethodUpdate** | **bool** | Whether this basket was created to update a subscription&#39;s payment method. | [optional] 
+**ReturnUrl** | **string** | Only set on baskets that update a subscription&#39;s payment method. The &#x60;return_url&#x60; you send is not returned here; see &#x60;cancel_url&#x60;. | [optional] 
 **Complete** | **bool** |  | [optional] 
-**Tax** | **decimal** |  | [optional] 
-**Username** | **string** |  | [optional] 
+**Tax** | **decimal** | Legacy field, always &#x60;0&#x60;. Use &#x60;priceDetails.tax&#x60;. | [optional] 
+**Username** | **string** | The &#x60;username&#x60; set on the basket. | [optional] 
 **EmailImmutable** | **bool** |  | [optional] 
-**Discounts** | **List&lt;Object&gt;** |  | [optional] 
-**Coupons** | **List&lt;Object&gt;** |  | [optional] 
-**Giftcards** | **List&lt;Object&gt;** |  | [optional] 
+**Discounts** | **List&lt;Object&gt;** | Legacy field, always &#x60;null&#x60;. Applied coupons and creator codes are listed in &#x60;priceDetails.discounts&#x60;. | [optional] 
+**Coupons** | [**List&lt;BasketCoupon&gt;**](BasketCoupon.md) |  | [optional] 
+**Giftcards** | [**List&lt;BasketGiftCard&gt;**](BasketGiftCard.md) |  | [optional] 
 **Address** | [**Address**](Address.md) |  | [optional] 
 **Rows** | [**List&lt;BasketRow&gt;**](BasketRow.md) |  | [optional] 
 **Fingerprint** | **string** | Browser fingerprint to identify the user | [optional] 
-**CreatorCode** | **string** | The creator code is used to share a percentage of the payment with another party. See more about creator codes at https://docs.tebex.io/creators/tebex-control-panel/engagement/creator-codes | [optional] 
-**Roundup** | **bool?** |  | [optional] 
-**CancelUrl** | **string** |  | [optional] 
+**CreatorCode** | **string** | The creator code applied to the basket, or an empty string. The creator code is used to share a percentage of the payment with another party. See more about creator codes at https://docs.tebex.io/creators/tebex-control-panel/engagement/creator-codes | [optional] 
+**Roundup** | [**BasketRoundup**](BasketRoundup.md) |  | [optional] 
+**CancelUrl** | **string** | Where the customer is sent when they leave checkout without paying. This is the &#x60;cancel_url&#x60; you sent. On standalone projects it falls back to &#x60;return_url&#x60; and then to &#x60;https://www.tebex.io/&#x60;; on other projects it falls back to your store&#39;s basket page. | [optional] 
 **CompleteUrl** | **string** |  | [optional] 
 **CompleteAutoRedirect** | **bool** |  | [optional] 
-**RecurringItems** | **List&lt;Object&gt;** | The subscription rows in this basket. A basket may contain more than one subscription, alongside one-time rows. | [optional] 
-**Payment** | [**Payment**](.md) |  | [optional] 
-**Custom** | **Object** |  | [optional] 
+**RecurringItems** | [**List&lt;BasketRow&gt;**](BasketRow.md) | The subscription rows in this basket. A basket may contain more than one subscription, alongside one-time rows. | [optional] 
+**Payment** | [**BasketPayment**](BasketPayment.md) |  | [optional] 
+**Custom** | **Object** | The custom data stored on the basket. This is usually an object; an empty object can be returned as an empty array. | [optional] 
 **Links** | [**BasketLinks**](BasketLinks.md) |  | [optional] 
+**CompanyDetails** | [**CompanyDetails**](CompanyDetails.md) |  | [optional] 
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
 

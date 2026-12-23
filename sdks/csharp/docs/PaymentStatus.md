@@ -1,4 +1,5 @@
 # TebexCheckout.Model.PaymentStatus
+The payment status, for example `Complete` (1), `Refund` (2), `Chargeback` (3), `Declined` (18), `Refund Pending` (21).
 
 ## Properties
 

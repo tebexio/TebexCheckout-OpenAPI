@@ -2,6 +2,7 @@
 
 # BasketRowMeta
 
+Data stored on the row. Only the documented keys are part of the API; other keys can be present and can change without notice.
 
 ## Properties
 
@@ -22,8 +23,8 @@
 |**deliverableTypes** | **List&lt;String&gt;** |  |  [optional] |
 |**downloadLink** | **String** |  |  [optional] |
 |**hasSellerProtection** | **Boolean** |  |  [optional] |
-|**itemType** | **String** |  |  [optional] |
-|**revenueShare** | **List&lt;Float&gt;** |  |  [optional] |
+|**itemType** | [**BasketRowMetaItemType**](BasketRowMetaItemType.md) |  |  [optional] |
+|**revenueShare** | [**List&lt;BasketRowMetaRevenueShareInner&gt;**](BasketRowMetaRevenueShareInner.md) |  |  [optional] |
 |**image** | **String** |  |  [optional] |
 |**realprice** | **Float** |  |  [optional] |
 

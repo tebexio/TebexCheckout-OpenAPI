@@ -7,6 +7,8 @@ Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **amount** | **float** |  | [optional] 
 **currency** | **str** |  | [optional] 
+**base_currency** | **str** | Your project&#39;s currency. | [optional] 
+**base_currency_amount** | **float** | The amount in your project&#39;s currency. | [optional] 
 
 ## Example
 

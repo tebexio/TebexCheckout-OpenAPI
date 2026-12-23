@@ -5,7 +5,7 @@
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **transaction_id** | **string** |  | [optional]
-**status** | [**\TebexCheckout\Model\PaymentStatus**](PaymentStatus.md) |  | [optional]
+**status** | [**\TebexCheckout\Model\PaymentSubjectStatus**](PaymentSubjectStatus.md) |  | [optional]
 **payment_sequence** | **string** |  | [optional]
 **created_at** | **\DateTime** |  | [optional]
 **price** | [**\TebexCheckout\Model\PaymentSubjectPrice**](PaymentSubjectPrice.md) |  | [optional]

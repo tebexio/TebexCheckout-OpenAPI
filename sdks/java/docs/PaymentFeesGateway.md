@@ -9,6 +9,8 @@
 |------------ | ------------- | ------------- | -------------|
 |**amount** | **Float** |  |  [optional] |
 |**currency** | **String** |  |  [optional] |
+|**baseCurrency** | **String** |  |  [optional] |
+|**baseCurrencyAmount** | **Float** |  |  [optional] |
 
 
 

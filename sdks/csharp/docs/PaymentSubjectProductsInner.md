@@ -8,7 +8,7 @@ Name | Type | Description | Notes
 **Name** | **string** |  | [optional] 
 **Quantity** | **int** |  | [optional] 
 **BasePrice** | [**PaymentSubjectPrice**](PaymentSubjectPrice.md) |  | [optional] 
-**PaidPrice** | [**PaymentFeesTax**](PaymentFeesTax.md) |  | [optional] 
+**PaidPrice** | [**PaymentSubjectProductsInnerPaidPrice**](PaymentSubjectProductsInnerPaidPrice.md) |  | [optional] 
 **Variables** | **List&lt;Object&gt;** |  | [optional] 
 **ExpiresAt** | **DateTime?** |  | [optional] 
 **Custom** | **Object** |  | [optional] 

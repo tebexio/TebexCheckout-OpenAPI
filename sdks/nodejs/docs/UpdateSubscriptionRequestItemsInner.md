@@ -4,17 +4,15 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**type** | **String** | The type of payment, either &#x60;single&#x60; for one-time payments or &#x60;subscription&#x60;. | [optional] 
-**qty** | **Number** |  | [optional] 
-**revenueShare** | **[Object]** |  | [optional] 
-**_package** | [**Package**](Package.md) |  | [optional] 
+**type** | **String** | Must be &#x60;subscription&#x60;. Any other value returns &#x60;400&#x60;. | 
+**qty** | **Number** | Ignored. The quantity is always 1. | [optional] 
+**revenueShare** | [**[RevenueShare]**](RevenueShare.md) | An array of payment destination objects describing how renewals should be split between multiple wallets. **Only available with pre-agreement from Tebex.** | [optional] 
+**_package** | [**Package**](Package.md) |  | 
 
 
 
 ## Enum: TypeEnum
 
-
-* `single` (value: `"single"`)
 
 * `subscription` (value: `"subscription"`)
 
